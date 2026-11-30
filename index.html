@@ -7,7 +7,7 @@
     
     <!-- PWA Manifest & Mobile Icons -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0c111d">
+    <meta name="theme-color" content="#0b0c10">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -22,15 +22,25 @@
         details.sec > summary::-webkit-details-marker { display: none; }
         details.sec[open] > summary .chev { transform: rotate(90deg); }
         .dragging { opacity: .85; box-shadow: 0 12px 34px rgba(0,0,0,.65); outline: 2px solid #6366f1; position: relative; z-index: 30; }
-        body { background-color: #0c111d; }
-        .bg-slate-950 { background-color: #0c111d !important; }
-        .bg-slate-900 { background-color: #1a2030 !important; }
-        .border-slate-800, .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: #2a3144 !important; }
+        body { background-color: #0b0c10; }
+        body::before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
+            background: radial-gradient(120% 55% at 100% 0%, rgba(148,163,184,.09), transparent 60%),
+                        radial-gradient(100% 60% at 0% 100%, rgba(100,116,139,.09), transparent 60%),
+                        linear-gradient(165deg, #0d0e12 0%, #12141a 50%, #16181e 100%); }
+        body::after { content: ''; position: fixed; z-index: -1; pointer-events: none; width: 160vw; height: 160vw; left: -30vw; top: 62vh; border-radius: 50%;
+            background: radial-gradient(circle at 50% 0%, rgba(203,213,225,.05), rgba(203,213,225,.015) 55%, transparent 68%); }
+        .bg-slate-950 { background-color: #0f1115 !important; }
+        .bg-slate-900 { background-color: #1b1e25 !important; }
+        .border-slate-800, .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,.12) !important; }
         .bg-indigo-600 { background-color: #2f6fd6 !important; }
         .hover\:bg-indigo-500:hover { background-color: #3b7be5 !important; }
-        .text-indigo-400, .text-indigo-300 { color: #6ea2ff !important; }
-        .border-indigo-400, .border-indigo-500 { border-color: #6ea2ff !important; }
-        .dragging { background-color: #1a2030; border-radius: 12px; }
+        .text-indigo-400, .text-indigo-300 { color: #8fb4ff !important; }
+        .border-indigo-400, .border-indigo-500 { border-color: #8fb4ff !important; }
+        #detailModal { background: linear-gradient(165deg, #0d0e12 0%, #12141a 55%, #16181e 100%) !important; }
+        #detailModal .bg-slate-950 { background-color: rgba(15,17,21,.88) !important; }
+        .glass { position: relative; overflow: hidden; background: linear-gradient(145deg, rgba(22,24,30,.92), rgba(30,33,41,.85)); border: 1px solid rgba(255,255,255,.08); border-radius: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+        .glass > * { position: relative; z-index: 1; }
+        .dragging { outline: 2px solid #8fb4ff; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-12 font-sans antialiased">
@@ -1621,7 +1631,7 @@
                 if (st && !isSold && (st.overdue || st.soon)) line += ' <span class="text-amber-400">&middot; ' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>';
                 var handle = canDrag ? '<div class="drag-handle flex items-center justify-center w-11 h-11 -mr-2 text-slate-400 text-xl select-none cursor-grab flex-none" style="touch-action:none" title="Press and drag to reorder">&#9776;</div>' : '';
                 var openCall = 'openDetailModal(' + w.id + ')';
-                return '<div data-wid="' + w.id + '" class="flex gap-4 p-3 mb-3 bg-slate-900 border border-slate-800 rounded-2xl items-center">' +
+                return '<div data-wid="' + w.id + '" class="glass flex gap-4 p-3 mb-3 items-center">' +
                     '<div class="relative w-[116px] h-[116px] rounded-xl overflow-hidden flex-none bg-slate-950 cursor-pointer" onclick="' + openCall + '">' + thumb + soldOv + '</div>' +
                     '<div class="min-w-0 flex-1 cursor-pointer space-y-1" onclick="' + openCall + '">' +
                         '<div class="text-lg font-bold text-white truncate">' + esc(w.brand || '') + '</div>' +
