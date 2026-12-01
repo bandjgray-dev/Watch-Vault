@@ -41,6 +41,7 @@
         .glass { position: relative; overflow: hidden; background: linear-gradient(145deg, rgba(22,24,30,.92), rgba(30,33,41,.85)); border: 1px solid rgba(255,255,255,.08); border-radius: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
         .glass > * { position: relative; z-index: 1; }
         .dragging { outline: 2px solid #8fb4ff; }
+        #lbPrev, #lbNext, #lbCount { transition: opacity .5s; }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-12 font-sans antialiased">
@@ -851,6 +852,15 @@
             document.getElementById('lbNext').style.visibility = lb.idx < lb.list.length - 1 ? 'visible' : 'hidden';
             lbReset();
         }
+        var lbTimer = null;
+        function lbPing() {
+            var ids = ['lbPrev', 'lbNext', 'lbCount'];
+            ids.forEach(function(id) { var el = document.getElementById(id); el.style.opacity = 1; el.style.pointerEvents = ''; });
+            clearTimeout(lbTimer);
+            lbTimer = setTimeout(function() {
+                ids.forEach(function(id) { var el = document.getElementById(id); el.style.opacity = 0; el.style.pointerEvents = 'none'; });
+            }, 2000);
+        }
         function lbStep(d) {
             var n = lb.idx + d;
             if (n < 0 || n >= lb.list.length) return;
@@ -865,6 +875,7 @@
             if (!lb.list.length) { lb.list = [imgSrc]; lb.idx = 0; }
             pushModalState();
             lbShow();
+            lbPing();
             var box = document.getElementById('lightboxModal');
             box.classList.remove('hidden');
             box.classList.add('flex');
@@ -912,6 +923,7 @@
                 if (lb.scale <= 1 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
                     lbStep(dx < 0 ? 1 : -1);
                 } else if (!g.moved) {
+                    lbPing();
                     var now = Date.now();
                     if (g.target && g.target.id === 'lightboxImg') {
                         if (now - lbLastTap < 300) { if (lb.scale > 1) lbReset(); else { lb.scale = 2.5; lbApply(); } lbLastTap = 0; }
