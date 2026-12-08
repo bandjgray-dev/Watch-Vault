@@ -42,6 +42,8 @@
         .glass > * { position: relative; z-index: 1; }
         .dragging { outline: 2px solid #8fb4ff; }
         #lbPrev, #lbNext, #lbCount { transition: opacity .5s; }
+        html { padding-top: var(--safe-area-inset-top, 0px); padding-bottom: var(--safe-area-inset-bottom, 0px); }
+        #detailModal { padding-top: var(--safe-area-inset-top, 0px); }
     </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-12 font-sans antialiased">
@@ -324,14 +326,14 @@
             <div class="flex flex-col gap-2 pt-2">
                 <button type="button" onclick="executeShareText()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-2.5 rounded-xl">Share Text (SMS / App)</button>
                 <button type="button" onclick="executeEmailReport()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2.5 rounded-xl">Email Details</button>
-                <button type="button" onclick="executeGeneratePDF()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-2.5 rounded-xl">Print / Save as PDF</button>
+                <button type="button" onclick="executeGeneratePDF()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-2.5 rounded-xl">Create PDF</button>
                 <button type="button" onclick="closeShareModal()" class="w-full bg-slate-950 text-slate-400 font-semibold text-xs py-2 rounded-xl mt-1">Cancel</button>
             </div>
         </div>
     </div>
     <script>
         // Register Service Worker for Mobile PWA Installation
-        if ('serviceWorker' in navigator) {
+        if ('serviceWorker' in navigator && !(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())) {
             window.addEventListener('load', function() {
                 navigator.serviceWorker.register('./sw.js').then(function(reg) {
                     console.log('PWA Service Worker active:', reg.scope);
@@ -1132,8 +1134,8 @@
             return out;
         }
 
-        async function renderReportImage(w) {
-            if (!isShareChecked('sb_reportimg')) return null;
+        async function renderReportImage(w, asPdf) {
+            if (!asPdf && !isShareChecked('sb_reportimg')) return null;
             try {
                 var m = getReportModel(w);
                 var imgs = isShareChecked('sb_photos') ? (w.images || []) : [];
@@ -1223,9 +1225,81 @@
                 var out = document.createElement('canvas');
                 out.width = W; out.height = Math.min(y, 8000);
                 out.getContext('2d').drawImage(c, 0, 0, W, out.height, 0, 0, W, out.height);
-                var blob = await new Promise(function(res) { out.toBlob(res, 'image/png'); });
-                return blob ? new File([blob], 'watch-report.png', { type: 'image/png' }) : null;
+                var mime = asPdf ? 'image/jpeg' : 'image/png';
+                var blob = await new Promise(function(res) { out.toBlob(res, mime, 0.92); });
+                return blob ? new File([blob], asPdf ? 'watch-report.jpg' : 'watch-report.png', { type: mime }) : null;
             } catch (e) { console.error(e); return null; }
+        }
+
+        var IS_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        function NP(name) { return window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins[name] : null; }
+        function isCancel(e) { return /cancel/i.test(String((e && e.message) || e)); }
+        function bytesToB64(bytes) {
+            var s = '', ch = 0x8000;
+            for (var i = 0; i < bytes.length; i += ch) s += String.fromCharCode.apply(null, bytes.subarray(i, i + ch));
+            return btoa(s);
+        }
+        async function fileToB64(file) { return bytesToB64(new Uint8Array(await file.arrayBuffer())); }
+
+        // Minimal one-page PDF that holds the report picture (works with no extra libraries)
+        function buildPdfFromJpeg(jpeg, imgW, imgH) {
+            var pw = 612, ph = Math.round(612 * imgH / imgW);
+            var enc = new TextEncoder(), parts = [], offsets = [], len = 0;
+            function push(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); len += b.length; }
+            function obj(n, body) { offsets[n] = len; push(n + ' 0 obj\n' + body + '\nendobj\n'); }
+            push('%PDF-1.4\n');
+            obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+            obj(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+            obj(3, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pw + ' ' + ph + '] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>');
+            offsets[4] = len;
+            push('4 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + imgW + ' /Height ' + imgH + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpeg.length + ' >>\nstream\n');
+            push(jpeg);
+            push('\nendstream\nendobj\n');
+            var content = 'q ' + pw + ' 0 0 ' + ph + ' 0 0 cm /Im0 Do Q';
+            obj(5, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+            var xref = len, x = 'xref\n0 6\n0000000000 65535 f \n';
+            for (var i = 1; i <= 5; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+            push(x + 'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+            var out = new Uint8Array(len), p = 0;
+            parts.forEach(function(b) { out.set(b, p); p += b.length; });
+            return out;
+        }
+
+        async function nativeExportBackup() {
+            var json = JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2);
+            try {
+                var r = await NP('Filesystem').writeFile({ path: 'watch-vault-backup.json', data: json, directory: 'CACHE', encoding: 'utf8' });
+                await NP('Share').share({ title: 'Watch Vault backup', text: 'Watch Vault backup file', files: [r.uri], dialogTitle: 'Save your backup' });
+                setLastBackup();
+                renderBackupStatus();
+            } catch (e) { if (!isCancel(e)) toast('Backup failed: ' + ((e && e.message) || e)); }
+        }
+
+        async function nativeShare(w, mode) {
+            var txt = buildShareTextPayload();
+            var titleStr = (w.brand || '') + (w.model ? ' ' + w.model : '');
+            var img = await renderReportImage(w);
+            closeShareModal();
+            var title = mode === 'email' ? 'Watch Details' : titleStr;
+            try {
+                if (!img) { await NP('Share').share({ title: title, text: txt, dialogTitle: 'Share watch details' }); return; }
+                var r = await NP('Filesystem').writeFile({ path: 'watch-report.png', data: await fileToB64(img), directory: 'CACHE' });
+                await NP('Share').share({ title: title, text: 'Attached are the watch details for ' + titleStr + '.', files: [r.uri], dialogTitle: mode === 'email' ? 'Send by email' : 'Share watch details' });
+            } catch (e) { if (!isCancel(e)) toast('Could not share: ' + ((e && e.message) || e)); }
+        }
+
+        async function nativePdf(w) {
+            var sel = getShareItems(w).filter(function(it) { return isShareChecked(it.id); });
+            if (!sel.length && !isShareChecked('sb_photos')) { toast('Select at least one item to include.'); return; }
+            var jpg = await renderReportImage(w, true);
+            closeShareModal();
+            if (!jpg) { toast('Could not create the PDF.'); return; }
+            try {
+                var im = await loadImg(URL.createObjectURL(jpg));
+                var pdf = buildPdfFromJpeg(new Uint8Array(await jpg.arrayBuffer()), im.width, im.height);
+                var r = await NP('Filesystem').writeFile({ path: 'Watch-Details.pdf', data: bytesToB64(pdf), directory: 'CACHE' });
+                await NP('Share').share({ title: 'Watch Details', files: [r.uri], dialogTitle: 'Save or share PDF' });
+            } catch (e) { if (!isCancel(e)) toast('Could not create the PDF: ' + ((e && e.message) || e)); }
         }
 
         async function getSharePhotoFiles(w) {
@@ -1248,6 +1322,7 @@
         async function executeShareText() {
             var w = getShareWatch();
             if (!w) return;
+            if (IS_NATIVE) return nativeShare(w, 'text');
             var txt = buildShareTextPayload();
             var reportImg = await renderReportImage(w);
             var files = reportImg ? [reportImg] : [];
@@ -1262,6 +1337,7 @@
         async function executeEmailReport() {
             var w = getShareWatch();
             if (!w) return;
+            if (IS_NATIVE) return nativeShare(w, 'email');
             var txt = buildShareTextPayload();
             var reportImg = await renderReportImage(w);
             var files = reportImg ? [reportImg] : [];
@@ -1279,6 +1355,7 @@
         function executeGeneratePDF() {
             var w = getShareWatch();
             if (!w) return;
+            if (IS_NATIVE) return nativePdf(w);
             var sel = getShareItems(w).filter(function(it) { return isShareChecked(it.id); });
             var withPhotos = isShareChecked('sb_photos');
             if (!sel.length && !withPhotos) { toast('Select at least one item to include.'); return; }
@@ -1353,6 +1430,7 @@
         }
 
         async function exportBackup() {
+            if (IS_NATIVE) return nativeExportBackup();
             var blob = new Blob([JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2)], { type: 'application/json' });
             if ('showSaveFilePicker' in window && window.self === window.top) {
                 try {

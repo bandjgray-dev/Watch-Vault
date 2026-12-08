@@ -1,0 +1,11 @@
+{
+  "appId": "com.bandjgray.watchvault",
+  "appName": "Watch Vault",
+  "webDir": "www",
+  "backgroundColor": "#0b0c10",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
+}

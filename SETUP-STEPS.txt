@@ -1,0 +1,52 @@
+WATCH VAULT - BUILD THE ANDROID APP WITH GITHUB (phone-friendly steps)
+
+1. UNZIP
+   Files app -> tap watch-vault-android.zip -> Extract.
+
+2. UPLOAD THE FILES TO YOUR REPO (Watch-Vault)
+   GitHub -> your repo -> Add file -> Upload files.
+   Select these files from the unzipped folder and upload them:
+     index.html            (replaces your current one)
+     icon-192.png, icon-512.png   (replace your current ones)
+     package.json
+     capacitor.config.json
+     tailwind.config.js
+     tailwind-input.css
+     build-web.js
+     patch-android.py
+     watch-vault.p12
+     icon-only.png, icon-foreground.png, icon-background.png
+   Do NOT upload build-apk.yml.txt (it is only for copying in step 3).
+   Tap "Commit changes".
+
+3. ADD THE BUILD WORKFLOW
+   Repo -> Add file -> Create new file.
+   In the name box type exactly:   .github/workflows/build-apk.yml
+   (typing the / creates the folders)
+   Open build-apk.yml.txt in any text viewer, copy ALL of it, paste it into the editor.
+   Tap "Commit changes".
+
+4. LET IT BUILD
+   Repo -> Actions tab. The "Build Android APK" job starts by itself (if GitHub asks
+   to enable workflows, tap enable). It takes about 6-10 minutes.
+   A green check means success.
+
+5. DOWNLOAD AND INSTALL
+   Repo main page -> Releases -> newest "Watch Vault build N" -> tap watch-vault.apk.
+   Open the file. Android will ask to allow installs from Chrome: allow it, then Install.
+
+6. MOVE YOUR WATCHES ACROSS
+   In your OLD web app tap Export and save the backup. Open the NEW app and tap Import.
+   (The native app keeps its own separate storage.)
+
+UPDATING LATER
+   Upload a new index.html to the repo. The build runs again and makes a new release.
+   Install the new APK over the old one: your watches stay.
+
+IF THE BUILD FAILS
+   Actions tab -> tap the failed run -> tap the step with the red X -> copy the red
+   error lines and send them to me.
+
+NOTES
+   - App ID is com.bandjgray.watchvault (change it in capacitor.config.json BEFORE first install if you want a different one).
+   - watch-vault.p12 is the signing key used for every build so updates install over the old app. It is in your repo, so treat this build as for personal use. If you publish on Google Play later, create a separate private key for that.
