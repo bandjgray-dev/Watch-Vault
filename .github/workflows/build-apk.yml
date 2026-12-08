@@ -1,0 +1,76 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**/*.md'
+      - '**/*.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KS_PASS: watchvault123
+      KEY_ALIAS: watchvault
+      KEYSTORE_PATH: ${{ github.workspace }}/watch-vault.p12
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build web files
+        run: npm run build:web
+
+      - name: Create Android project
+        run: npx cap add android
+
+      - name: App icons
+        continue-on-error: true
+        run: |
+          mkdir -p assets
+          cp icon-only.png icon-foreground.png icon-background.png assets/
+          npx capacitor-assets generate --android
+
+      - name: Patch Android project
+        run: python3 patch-android.py
+
+      - name: Sync
+        run: npx cap sync android
+
+      - name: Accept Android licenses
+        continue-on-error: true
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+
+      - name: Build signed APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk watch-vault.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: watch-vault-apk
+          path: watch-vault.apk
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Watch Vault build ${{ github.run_number }}
+          files: watch-vault.apk
