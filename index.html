@@ -253,6 +253,13 @@
                 <details class="sec bg-slate-950/50 border border-slate-800 rounded-2xl" open><summary class="flex justify-between items-center px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-slate-200"><span>Photos</span><span class="chev text-slate-400 transition-transform">&rsaquo;</span></summary><div class="px-4 pb-4 space-y-3">
 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Images (First image is cover)</label>
+                    <label class="flex items-center justify-between gap-3 text-xs text-slate-400 mb-2">Quality of new photos
+                        <select id="photoQuality" onchange="setPhotoQuality(this.value)" class="bg-slate-950 border border-slate-800 rounded-lg px-2 py-2 text-xs text-slate-100">
+                            <option value="standard">Standard (smallest)</option>
+                            <option value="high">High</option>
+                            <option value="max">Maximum</option>
+                        </select>
+                    </label>
                     <input type="file" id="imgs" accept="image/*" multiple onchange="handleImgs(event)" class="w-full text-xs text-slate-400 file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-indigo-600 file:text-white hover:file:bg-indigo-500">
                     <div id="imagePreviewContainer" class="flex gap-2 overflow-x-auto py-2"></div>
                 </div>
@@ -372,6 +379,7 @@
             var cf = {};
             if (w.customFields && typeof w.customFields === 'object') Object.keys(w.customFields).forEach(function(k) { cf[k] = String(w.customFields[k]); });
             out.customFields = cf;
+            out.thumb = (typeof w.thumb === 'string' && /^data:image\//i.test(w.thumb)) ? w.thumb : '';
             out.serviceLog = Array.isArray(w.serviceLog) ? w.serviceLog.filter(function(e) { return e && typeof e === 'object'; }).map(function(e) {
                 return { id: Number(e.id) || Date.now(), date: String(e.date || ''), note: String(e.note || ''), cost: String(e.cost || ''), next: String(e.next || '') };
             }) : [];
@@ -634,6 +642,47 @@
             render();
         }
 
+        var PHOTO_PRESETS = { standard: [800, 0.7], high: [1280, 0.82], max: [1920, 0.88] };
+        function photoKey() {
+            var k = 'high';
+            try { k = localStorage.getItem('wv_photo_q') || 'high'; } catch (e) {}
+            return PHOTO_PRESETS[k] ? k : 'high';
+        }
+        function photoPreset() { return PHOTO_PRESETS[photoKey()]; }
+        function setPhotoQuality(v) {
+            try { localStorage.setItem('wv_photo_q', v); } catch (e) {}
+            toast('New photos will use ' + (v === 'max' ? 'maximum' : v) + ' quality');
+        }
+
+        // small copy of the cover photo for the list (keeps the app fast and light on memory)
+        async function makeThumb(src) {
+            if (!src) return '';
+            var im = await loadImg(src);
+            if (!im) return '';
+            var sc = Math.min(1, 360 / Math.max(im.width, im.height));
+            var c = document.createElement('canvas');
+            c.width = Math.max(1, Math.round(im.width * sc));
+            c.height = Math.max(1, Math.round(im.height * sc));
+            c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+            return c.toDataURL('image/jpeg', 0.75);
+        }
+        var thumbBusy = false;
+        async function ensureThumbs() {
+            if (thumbBusy) return;
+            thumbBusy = true;
+            var changed = false;
+            for (var i = 0; i < watches.length; i++) {
+                var w = watches[i];
+                if (w.images && w.images.length && !w.thumb) {
+                    w.thumb = await makeThumb(w.images[0]);
+                    if (w.thumb) changed = true;
+                    await new Promise(function(r) { setTimeout(r, 30); });
+                }
+            }
+            thumbBusy = false;
+            if (changed) { await saveVaultData(); render(); }
+        }
+
         function compressImage(file, callback) {
             var reader = new FileReader();
             reader.onerror = function() { callback(null); };
@@ -641,7 +690,7 @@
                 var img = new Image();
                 img.onerror = function() { callback(null); };
                 img.onload = function() {
-                    var max = 800, width = img.width, height = img.height;
+                    var pq = photoPreset(), max = pq[0], width = img.width, height = img.height;
                     if (width > height) { if (width > max) { height *= max / width; width = max; } }
                     else if (height > max) { width *= max / height; height = max; }
                     var canvas = document.createElement('canvas');
@@ -649,7 +698,7 @@
                     var ctx = canvas.getContext('2d');
                     ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, width, height);
                     ctx.drawImage(img, 0, 0, width, height);
-                    callback(canvas.toDataURL('image/jpeg', 0.7));
+                    callback(canvas.toDataURL('image/jpeg', pq[1]));
                 };
                 img.src = e.target.result;
             };
@@ -669,6 +718,8 @@
         }
 
         function renderTempImagePreviews() {
+            var pqSel = document.getElementById('photoQuality');
+            if (pqSel) pqSel.value = photoKey();
             var container = document.getElementById('imagePreviewContainer');
             if (!container) return;
             var n = currentTempImages.length;
@@ -738,7 +789,8 @@
                 description: document.getElementById('description').value,
                 customFields: readCustomFieldValues(),
                 serviceLog: (flushServiceInputs(), currentTempService.slice()),
-                images: currentTempImages.slice()
+                images: currentTempImages.slice(),
+                thumb: await makeThumb(currentTempImages[0])
             };
 
             if (id) {
@@ -1830,7 +1882,7 @@
                 var hasImg = !!(w.images && w.images.length);
                 var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
                 var status = watchStatus(w), st = serviceStatus(w);
-                var thumb = hasImg ? '<img src="' + esc(w.images[0]) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">No photo</div>';
+                var thumb = hasImg ? '<img src="' + esc(w.thumb || w.images[0]) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">No photo</div>';
                 var soldOv = isSold ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="text-red-400 font-extrabold text-2xl tracking-widest -rotate-12 bg-black/60 px-2 py-0.5 rounded-md">SOLD</span></div>' : '';
                 var meta = [w.refNumber ? 'Ref ' + w.refNumber : '', w.dateOfManufacture || ''].filter(Boolean).map(esc).join(' &middot; ');
                 var line = isSold ? '<span class="text-red-400">Sold</span>'
@@ -1851,6 +1903,7 @@
 
             if (!svcNotified) {
                 svcNotified = true;
+                setTimeout(ensureThumbs, 1500);
                 var due = watches.filter(function(w) { var s = serviceStatus(w); return s && (s.overdue || s.soon); }).length;
                 if (due) setTimeout(function() { toast(due + (due > 1 ? ' watches are' : ' watch is') + ' due for service'); }, 700);
             }
