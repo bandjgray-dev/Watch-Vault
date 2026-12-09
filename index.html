@@ -44,35 +44,39 @@
         #lbPrev, #lbNext, #lbCount { transition: opacity .5s; }
         html { padding-top: var(--safe-area-inset-top, 0px); padding-bottom: var(--safe-area-inset-bottom, 0px); }
         #detailModal { padding-top: var(--safe-area-inset-top, 0px); }
+        body, button, input, select, textarea { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important; }
     </style>
+<!--font-start--><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><!--font-end-->
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen pb-12 font-sans antialiased">
-    <div class="max-w-md mx-auto px-4 py-4 space-y-4">
+    <div class="max-w-md mx-auto px-4 py-3 space-y-3">
 
         <!-- Top Header & Actions -->
-        <header class="flex items-center justify-between gap-3 pt-2">
-            <div>
-                <h1 class="text-2xl font-bold text-white">Watch Vault</h1>
-                <div class="text-sm text-slate-400">Collection value <span id="headerCollectionVal" class="text-white font-semibold">$0</span></div>
+        <header class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <h1 class="text-xl font-semibold text-white leading-tight">Watch Vault</h1>
+                <div class="text-[13px] text-slate-400 leading-tight">Collection value <span id="headerCollectionVal" class="text-white font-semibold">$0</span></div>
             </div>
-            <button type="button" onclick="openModal()" class="h-11 px-4 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-[15px] rounded-xl flex items-center gap-2 active:scale-95 transition-all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
+            <button type="button" onclick="openModal()" class="h-10 px-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl flex items-center gap-1.5 active:scale-95 transition-all"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
         </header>
 
-        <!-- Backup & Restore Bar -->
-        <div class="flex items-center gap-2">
-            <button type="button" aria-label="Export backup" onclick="exportBackup()" class="flex-1 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium text-xs px-3 py-3 rounded-xl text-center active:scale-95 transition-all">&#128229; Export</button>
-            <button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="flex-1 bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium text-xs px-3 py-3 rounded-xl text-center active:scale-95 transition-all">&#128228; Import</button>
+        <!-- Backup & Restore (slim row) -->
+        <div class="flex items-center justify-between gap-2 -my-1">
+            <div id="backupStatus" class="min-w-0 text-[11px] leading-tight text-slate-400"></div>
+            <div class="flex flex-none">
+                <button type="button" aria-label="Export backup" onclick="exportBackup()" class="px-3 py-2 text-xs font-semibold text-indigo-400 rounded-lg active:bg-slate-900">Export</button>
+                <button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="px-3 py-2 text-xs font-semibold text-indigo-400 rounded-lg active:bg-slate-900">Import</button>
+            </div>
             <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
-            <div id="backupStatus" class="flex-none max-w-[38%] text-right text-[11px] leading-tight text-slate-400"></div>
         </div>
 
         <!-- Search & Sort -->
         <div class="flex items-center gap-2">
-            <div class="flex-1 min-w-0 flex items-center gap-2.5 h-[46px] px-3.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-400">
+            <div class="flex-1 min-w-0 flex items-center gap-2.5 h-10 px-3.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-400">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
                 <input id="searchBox" type="search" aria-label="Search watches" placeholder="Search watches" oninput="onSearch(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-slate-100 placeholder-slate-400">
             </div>
-            <select id="sortSelect" aria-label="Sort watches" onchange="onSort(this.value)" class="flex-none w-[118px] h-[46px] bg-slate-900 border border-slate-800 rounded-xl px-2 text-[13px] text-slate-200 focus:outline-none">
+            <select id="sortSelect" aria-label="Sort watches" onchange="onSort(this.value)" class="flex-none w-[118px] h-10 bg-slate-900 border border-slate-800 rounded-xl px-2 text-[13px] text-slate-200 focus:outline-none">
                 <option value="custom">My order</option>
                 <option value="value-desc">Value: high</option>
                 <option value="value-asc">Value: low</option>
@@ -86,7 +90,7 @@
         <div id="statusFilters" class="flex border-b border-slate-800"></div>
 
         <!-- Horizontal Scroll Category Bar -->
-        <div class="flex gap-2 overflow-x-auto no-scrollbar py-1" id="catFilters">
+        <div class="flex gap-2 overflow-x-auto no-scrollbar" id="catFilters">
             <button onclick="setFilter('All', this)" class="filter-btn active bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-indigo-500 shadow-sm transition-all">All</button>
             <button onclick="setFilter('Diver', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Diver</button>
             <button onclick="setFilter('Dress', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Dress</button>
@@ -97,6 +101,7 @@
 
         <!-- Watch Cards Container -->
         <div id="watchList"></div>
+        <div id="appFooter" class="text-center text-xs text-slate-400 pt-2 pb-8"></div>
     </div>
     <!-- Add / Edit Watch Modal -->
     <div id="watchModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4 overflow-y-auto">
@@ -615,7 +620,7 @@
             var cats = allCategories.slice();
             watches.forEach(function(w) { (w.categories || []).forEach(function(c) { if (cats.indexOf(c) === -1) cats.push(c); }); });
             if (activeCategoryFilter !== 'All' && cats.indexOf(activeCategoryFilter) === -1) activeCategoryFilter = 'All';
-            var base = ' text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border shadow-sm transition-all';
+            var base = ' text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap border transition-all';
             function btn(cat) {
                 var on = activeCategoryFilter === cat;
                 return '<button data-cat="' + esc(cat) + '" onclick="setFilter(this.dataset.cat, this)" class="filter-btn ' + (on ? 'active text-indigo-400 border-indigo-400 bg-transparent' : 'text-slate-100 border-slate-800 bg-transparent') + base + '">' + esc(cat) + '</button>';
@@ -1265,8 +1270,109 @@
             return out;
         }
 
+        function getNativePlugin(name) {
+            try { return window.Capacitor.registerPlugin(name); } catch (e) { return NP(name); }
+        }
+
+        // Android back button: close the top screen, then clear filters, and only then leave the app
+        (function() {
+            if (!IS_NATIVE) return;
+            var AppPlugin = getNativePlugin('App');
+            if (!AppPlugin || !AppPlugin.addListener) return;
+            AppPlugin.addListener('backButton', function() {
+                if (isOpen('uiDialog')) { document.getElementById('uiDialogCancel').click(); return; }
+                if (isOpen('lightboxModal')) closeLightbox();
+                else if (isOpen('shareModal')) closeShareModal();
+                else if (isOpen('detailModal')) closeDetailModal();
+                else if (isOpen('watchModal')) closeModal();
+                else if (searchQuery || statusFilter !== 'all' || activeCategoryFilter !== 'All') {
+                    searchQuery = ''; statusFilter = 'all'; activeCategoryFilter = 'All';
+                    var sb = document.getElementById('searchBox'); if (sb) sb.value = '';
+                    renderCategoryFilters();
+                    render();
+                } else AppPlugin.exitApp();
+            });
+        })();
+
+        // In-app updates from the GitHub releases of this project
+        var UPDATE_REPO = 'bandjgray-dev/Watch-Vault';
+        var updatePlugin = null, updateInfo = null, appVersion = null;
+        function getUpdatePlugin() {
+            if (!updatePlugin) updatePlugin = getNativePlugin('AppUpdate');
+            return updatePlugin;
+        }
+        async function renderAppFooter() {
+            var el = document.getElementById('appFooter');
+            if (!el || !IS_NATIVE) return;
+            var up = getUpdatePlugin();
+            if (!appVersion && up) { try { appVersion = await up.getVersion(); } catch (e) {} }
+            var action = updateInfo
+                ? '<button type="button" onclick="startUpdate()" class="mt-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl">Update to build ' + esc(updateInfo.build) + '</button>'
+                : '<button type="button" onclick="checkForUpdate(true)" class="px-3 py-2 text-indigo-400 text-xs font-semibold underline">Check for updates</button>';
+            el.innerHTML = '<div>' + (appVersion ? 'Version ' + esc(appVersion.versionName) : 'Watch Vault') + '</div>' + action;
+        }
+        async function checkForUpdate(manual) {
+            var up = getUpdatePlugin();
+            if (!IS_NATIVE || !up) return;
+            try {
+                if (!appVersion) appVersion = await up.getVersion();
+                var res = await fetch('https://api.github.com/repos/' + UPDATE_REPO + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                var rel = await res.json();
+                var latest = parseInt(String(rel.tag_name || '').replace(/\D/g, ''), 10);
+                var asset = (rel.assets || []).filter(function(a) { return /\.apk$/i.test(a.name); })[0];
+                if (!latest || !asset) throw new Error('No release found');
+                try { localStorage.setItem('wv_update_check', String(Date.now())); } catch (e) {}
+                if (latest > Number(appVersion.versionCode)) {
+                    updateInfo = { build: latest, url: asset.browser_download_url };
+                    renderAppFooter();
+                    toast('Update available (build ' + latest + ')', 'Update', startUpdate);
+                } else {
+                    updateInfo = null;
+                    renderAppFooter();
+                    if (manual) toast('You have the latest version');
+                }
+            } catch (e) { if (manual) toast('Could not check for updates: ' + ((e && e.message) || e)); }
+        }
+        function autoCheckUpdate() {
+            var last = 0;
+            try { last = Number(localStorage.getItem('wv_update_check')) || 0; } catch (e) {}
+            if (Date.now() - last > 6 * 3600 * 1000) checkForUpdate(false);
+        }
+        async function startUpdate() {
+            if (!updateInfo) return;
+            toast('Downloading the update...');
+            try {
+                var r = await getUpdatePlugin().install({ url: updateInfo.url });
+                if (r && r.needsPermission) toast('Allow "Install unknown apps" for Watch Vault, then tap Update again.');
+            } catch (e) { toast('Update failed: ' + ((e && e.message) || e)); }
+        }
+        if (IS_NATIVE) {
+            renderAppFooter();
+            setTimeout(autoCheckUpdate, 2500);
+        }
+
+        var backupPlugin = null;
+        function getBackupPlugin() {
+            if (backupPlugin) return backupPlugin;
+            try { backupPlugin = window.Capacitor.registerPlugin('BackupFile'); } catch (e) { backupPlugin = NP('BackupFile'); }
+            return backupPlugin;
+        }
+
         async function nativeExportBackup() {
             var json = JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2);
+            var bf = getBackupPlugin();
+            if (bf) {
+                try {
+                    var res = await bf.save({ data: json, fileName: 'watch-vault-backup.json' });
+                    if (res && res.saved) {
+                        setLastBackup();
+                        renderBackupStatus();
+                        toast(res.created ? 'Backup saved. Next time it updates this same file.' : 'Backup file updated');
+                    }
+                    return;
+                } catch (e) { console.error(e); }
+            }
             try {
                 var r = await NP('Filesystem').writeFile({ path: 'watch-vault-backup.json', data: json, directory: 'CACHE', encoding: 'utf8' });
                 await NP('Share').share({ title: 'Watch Vault backup', text: 'Watch Vault backup file', files: [r.uri], dialogTitle: 'Save your backup' });
@@ -1553,7 +1659,7 @@
         function renderBackupStatus() {
             var el = document.getElementById('backupStatus');
             if (!el) return;
-            var base = 'flex-none max-w-[38%] text-right text-[11px] leading-tight ';
+            var base = 'min-w-0 text-[11px] leading-tight ';
             var t = getLastBackup();
             if (!t) { el.className = base + 'text-amber-400'; el.textContent = '\u26a0 No backup yet'; return; }
             var days = Math.floor((Date.now() - t) / 86400000), stale = days >= 30;
@@ -1624,7 +1730,7 @@
             var defs = [['all', 'All'], ['collection', 'Collection'], ['forsale', 'For Sale'], ['sold', 'Sold']];
             el.innerHTML = defs.map(function(d) {
                 var on = statusFilter === d[0];
-                return '<button type="button" data-s="' + d[0] + '" onclick="setStatusFilter(this.dataset.s)" class="flex-1 text-center py-3 text-[13px] font-semibold whitespace-nowrap border-b-2 ' + (on ? 'text-indigo-400 border-indigo-400' : 'text-slate-400 border-transparent') + '">' + d[1] + '<span class="ml-1 text-white font-bold">' + counts[d[0]] + '</span></button>';
+                return '<button type="button" data-s="' + d[0] + '" onclick="setStatusFilter(this.dataset.s)" class="flex-1 text-center py-2.5 text-[13px] font-semibold whitespace-nowrap border-b-2 ' + (on ? 'text-indigo-400 border-indigo-400' : 'text-slate-400 border-transparent') + '">' + d[1] + '<span class="ml-1 text-white font-bold">' + counts[d[0]] + '</span></button>';
             }).join('');
         }
         function onSearch(v) { searchQuery = v; render(); }
@@ -1724,8 +1830,8 @@
                 return '<div data-wid="' + w.id + '" class="glass flex gap-4 p-3 mb-3 items-center">' +
                     '<div class="relative w-[116px] h-[116px] rounded-xl overflow-hidden flex-none bg-slate-950 cursor-pointer" onclick="' + openCall + '">' + thumb + soldOv + '</div>' +
                     '<div class="min-w-0 flex-1 cursor-pointer space-y-1" onclick="' + openCall + '">' +
-                        '<div class="text-lg font-bold text-white truncate">' + esc(w.brand || '') + '</div>' +
-                        '<div class="text-[15px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
+                        '<div class="text-[17px] font-semibold text-white truncate tracking-tight">' + esc(w.brand || '') + '</div>' +
+                        '<div class="text-[15px] text-slate-100 line-clamp-2">' + esc(w.model || '') + '</div>' +
                         '<div class="text-sm text-slate-400 truncate">' + meta + '</div>' +
                         '<div class="text-sm font-semibold">' + line + '</div>' +
                     '</div>' + handle + '</div>';
