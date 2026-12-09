@@ -65,8 +65,15 @@ BACKUP = '''package __PKG__;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
 import android.content.SharedPreferences;
+import android.database.Cursor;
 import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -119,6 +126,60 @@ public class BackupFilePlugin extends Plugin {
         intent.putExtra(Intent.EXTRA_TITLE, call.getString("fileName", "watch-vault-backup.json"));
         intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
         startActivityForResult(call, intent, "pickResult");
+    }
+
+    // Saves (and later overwrites) one file in Documents/WatchVault without opening any picker
+    @PluginMethod
+    public void saveToDocuments(PluginCall call) {
+        String data = call.getString("data");
+        String name = call.getString("fileName", "watch-vault-backup.json");
+        if (data == null) {
+            call.reject("No data");
+            return;
+        }
+        if (Build.VERSION.SDK_INT < 29) {
+            call.reject("Not supported on this Android version");
+            return;
+        }
+        try {
+            ContentResolver resolver = getContext().getContentResolver();
+            Uri collection = MediaStore.Files.getContentUri("external");
+            String rel = Environment.DIRECTORY_DOCUMENTS + "/WatchVault";
+            Uri target = null;
+            Cursor c = resolver.query(collection, new String[] { MediaStore.MediaColumns._ID },
+                MediaStore.MediaColumns.DISPLAY_NAME + "=? AND " + MediaStore.MediaColumns.RELATIVE_PATH + "=?",
+                new String[] { name, rel + "/" }, null);
+            if (c != null) {
+                try {
+                    if (c.moveToFirst()) target = ContentUris.withAppendedId(collection, c.getLong(0));
+                } finally {
+                    c.close();
+                }
+            }
+            boolean created = false;
+            boolean written = false;
+            if (target != null) written = write(target, data);
+            if (!written) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                values.put(MediaStore.MediaColumns.MIME_TYPE, "application/json");
+                values.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
+                target = resolver.insert(collection, values);
+                created = true;
+                written = target != null && write(target, data);
+            }
+            if (!written) {
+                call.reject("Could not write the backup file");
+                return;
+            }
+            JSObject ret = new JSObject();
+            ret.put("saved", true);
+            ret.put("created", created);
+            ret.put("path", rel + "/" + name);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Could not save the backup: " + e.getMessage());
+        }
     }
 
     @ActivityCallback

@@ -1363,6 +1363,17 @@
             var json = JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2);
             var bf = getBackupPlugin();
             if (bf) {
+                // 1) preferred: one file in Documents/WatchVault that is simply overwritten each time
+                try {
+                    var d = await bf.saveToDocuments({ data: json, fileName: 'watch-vault-backup.json' });
+                    if (d && d.saved) {
+                        setLastBackup();
+                        renderBackupStatus();
+                        toast(d.created ? 'Backup saved to ' + d.path : 'Backup updated (' + d.path + ')');
+                        return;
+                    }
+                } catch (e) { console.error(e); }
+                // 2) fallback: let the person pick a file once
                 try {
                     var res = await bf.save({ data: json, fileName: 'watch-vault-backup.json' });
                     if (res && res.saved) {
@@ -1373,6 +1384,7 @@
                     return;
                 } catch (e) { console.error(e); }
             }
+            // 3) last resort: share sheet
             try {
                 var r = await NP('Filesystem').writeFile({ path: 'watch-vault-backup.json', data: json, directory: 'CACHE', encoding: 'utf8' });
                 await NP('Share').share({ title: 'Watch Vault backup', text: 'Watch Vault backup file', files: [r.uri], dialogTitle: 'Save your backup' });
@@ -1730,7 +1742,7 @@
             var defs = [['all', 'All'], ['collection', 'Collection'], ['forsale', 'For Sale'], ['sold', 'Sold']];
             el.innerHTML = defs.map(function(d) {
                 var on = statusFilter === d[0];
-                return '<button type="button" data-s="' + d[0] + '" onclick="setStatusFilter(this.dataset.s)" class="flex-1 text-center py-2.5 text-[13px] font-semibold whitespace-nowrap border-b-2 ' + (on ? 'text-indigo-400 border-indigo-400' : 'text-slate-400 border-transparent') + '">' + d[1] + '<span class="ml-1 text-white font-bold">' + counts[d[0]] + '</span></button>';
+                return '<button type="button" data-s="' + d[0] + '" onclick="setStatusFilter(this.dataset.s)" class="flex-1 min-w-0 text-center py-2 border-b-2 ' + (on ? 'border-indigo-400' : 'border-transparent') + '"><span class="block text-xs font-semibold ' + (on ? 'text-indigo-400' : 'text-slate-400') + '">' + d[1] + '</span><span class="block text-[15px] font-bold text-white leading-tight">' + counts[d[0]] + '</span></button>';
             }).join('');
         }
         function onSearch(v) { searchQuery = v; render(); }
