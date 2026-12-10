@@ -336,9 +336,9 @@
             <h3 class="text-base font-bold text-white">Share / Export Options</h3>
             <div id="shareOptionsBox" class="space-y-2 max-h-60 overflow-y-auto text-xs text-slate-300 pr-1"></div>
             <div class="flex flex-col gap-2 pt-2">
-                <button type="button" onclick="executeShareText()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-2.5 rounded-xl">Share Text (SMS / App)</button>
-                <button type="button" onclick="executeEmailReport()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2.5 rounded-xl">Email Details</button>
-                <button type="button" onclick="executeGeneratePDF()" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-2.5 rounded-xl">Create PDF</button>
+                <button type="button" onclick="runShare(this, executeShareText)" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-2.5 rounded-xl">Share Text (SMS / App)</button>
+                <button type="button" onclick="runShare(this, executeEmailReport)" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2.5 rounded-xl">Email Details</button>
+                <button type="button" onclick="runShare(this, executeGeneratePDF)" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-2.5 rounded-xl">Create PDF</button>
                 <button type="button" onclick="closeShareModal()" class="w-full bg-slate-950 text-slate-400 font-semibold text-xs py-2 rounded-xl mt-1">Cancel</button>
             </div>
         </div>
@@ -1199,9 +1199,9 @@
                 var loaded = (await Promise.all(imgs.map(loadImg))).filter(Boolean);
                 var W = 1080, P = 48, IW = W - 2 * P, F = '-apple-system, Roboto, Helvetica, Arial, sans-serif';
                 var c = document.createElement('canvas');
-                c.width = W; c.height = 8000;
+                c.width = W; c.height = 6000;
                 var x = c.getContext('2d');
-                x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, 8000);
+                x.fillStyle = '#0f172a'; x.fillRect(0, 0, W, 6000);
                 x.textBaseline = 'top';
                 var y = P;
                 function rr(px, py, pw, ph, r) {
@@ -1280,12 +1280,29 @@
                 x.fillText('Watch Vault \u00b7 ' + new Date().toLocaleDateString(), W / 2, y + 8);
                 y += 60;
                 var out = document.createElement('canvas');
-                out.width = W; out.height = Math.min(y, 8000);
+                out.width = W; out.height = Math.min(y, 6000);
                 out.getContext('2d').drawImage(c, 0, 0, W, out.height, 0, 0, W, out.height);
-                var mime = asPdf ? 'image/jpeg' : 'image/png';
-                var blob = await new Promise(function(res) { out.toBlob(res, mime, 0.92); });
-                return blob ? new File([blob], asPdf ? 'watch-report.jpg' : 'watch-report.png', { type: mime }) : null;
+                var mime = 'image/jpeg';
+                var blob = await new Promise(function(res) { out.toBlob(res, mime, 0.9); });
+                return blob ? new File([blob], 'watch-report.jpg', { type: mime }) : null;
             } catch (e) { console.error(e); return null; }
+        }
+
+        var shareBusy = false;
+        async function runShare(btn, fn) {
+            if (shareBusy) return;
+            shareBusy = true;
+            var all = Array.prototype.filter.call(document.querySelectorAll('#shareModal button'), function(b) {
+                return (b.getAttribute('onclick') || '').indexOf('closeShareModal') === -1;
+            });
+            var label = btn.innerHTML;
+            all.forEach(function(b) { b.disabled = true; b.classList.add('opacity-60'); });
+            btn.innerHTML = '<svg class="animate-spin inline-block h-4 w-4 mr-2 align-[-3px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Please wait, generating report\u2026';
+            await new Promise(function(r) { requestAnimationFrame(function() { setTimeout(r, 40); }); });
+            try { await fn(); } catch (e) { console.error(e); toast('Something went wrong: ' + ((e && e.message) || e)); }
+            btn.innerHTML = label;
+            all.forEach(function(b) { b.disabled = false; b.classList.remove('opacity-60'); });
+            shareBusy = false;
         }
 
         var IS_NATIVE = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
@@ -1296,7 +1313,14 @@
             for (var i = 0; i < bytes.length; i += ch) s += String.fromCharCode.apply(null, bytes.subarray(i, i + ch));
             return btoa(s);
         }
-        async function fileToB64(file) { return bytesToB64(new Uint8Array(await file.arrayBuffer())); }
+        function fileToB64(file) {
+            return new Promise(function(res, rej) {
+                var r = new FileReader();
+                r.onload = function() { res(String(r.result).split(',')[1] || ''); };
+                r.onerror = function() { rej(r.error); };
+                r.readAsDataURL(file);
+            });
+        }
 
         // Minimal one-page PDF that holds the report picture (works with no extra libraries)
         function buildPdfFromJpeg(jpeg, imgW, imgH) {
@@ -1448,28 +1472,28 @@
         async function nativeShare(w, mode) {
             var txt = buildShareTextPayload();
             var titleStr = (w.brand || '') + (w.model ? ' ' + w.model : '');
-            var img = await renderReportImage(w);
-            closeShareModal();
             var title = mode === 'email' ? 'Watch Details' : titleStr;
             try {
-                if (!img) { await NP('Share').share({ title: title, text: txt, dialogTitle: 'Share watch details' }); return; }
-                var r = await NP('Filesystem').writeFile({ path: 'watch-report.png', data: await fileToB64(img), directory: 'CACHE' });
+                var img = await renderReportImage(w);
+                if (!img) { closeShareModal(); await NP('Share').share({ title: title, text: txt, dialogTitle: 'Share watch details' }); return; }
+                var r = await NP('Filesystem').writeFile({ path: 'watch-report.jpg', data: await fileToB64(img), directory: 'CACHE' });
+                closeShareModal();
                 await NP('Share').share({ title: title, text: 'Attached are the watch details for ' + titleStr + '.', files: [r.uri], dialogTitle: mode === 'email' ? 'Send by email' : 'Share watch details' });
-            } catch (e) { if (!isCancel(e)) toast('Could not share: ' + ((e && e.message) || e)); }
+            } catch (e) { closeShareModal(); if (!isCancel(e)) toast('Could not share: ' + ((e && e.message) || e)); }
         }
 
         async function nativePdf(w) {
             var sel = getShareItems(w).filter(function(it) { return isShareChecked(it.id); });
             if (!sel.length && !isShareChecked('sb_photos')) { toast('Select at least one item to include.'); return; }
-            var jpg = await renderReportImage(w, true);
-            closeShareModal();
-            if (!jpg) { toast('Could not create the PDF.'); return; }
             try {
+                var jpg = await renderReportImage(w, true);
+                if (!jpg) { toast('Could not create the PDF.'); return; }
                 var im = await loadImg(URL.createObjectURL(jpg));
                 var pdf = buildPdfFromJpeg(new Uint8Array(await jpg.arrayBuffer()), im.width, im.height);
-                var r = await NP('Filesystem').writeFile({ path: 'Watch-Details.pdf', data: bytesToB64(pdf), directory: 'CACHE' });
+                var r = await NP('Filesystem').writeFile({ path: 'Watch-Details.pdf', data: await fileToB64(new Blob([pdf], { type: 'application/pdf' })), directory: 'CACHE' });
+                closeShareModal();
                 await NP('Share').share({ title: 'Watch Details', files: [r.uri], dialogTitle: 'Save or share PDF' });
-            } catch (e) { if (!isCancel(e)) toast('Could not create the PDF: ' + ((e && e.message) || e)); }
+            } catch (e) { closeShareModal(); if (!isCancel(e)) toast('Could not create the PDF: ' + ((e && e.message) || e)); }
         }
 
         async function getSharePhotoFiles(w) {
