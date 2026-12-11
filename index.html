@@ -1425,19 +1425,35 @@
             if (!updatePlugin) updatePlugin = getNativePlugin('AppUpdate');
             return updatePlugin;
         }
+        var updateStatus = null, updateStatusTimer = null, updating = false;
+        function setUpdateStatus(st, ms) {
+            updateStatus = st;
+            clearTimeout(updateStatusTimer);
+            if (ms) updateStatusTimer = setTimeout(function() { updateStatus = null; renderAppFooter(); }, ms);
+            renderAppFooter();
+        }
         async function renderAppFooter() {
             var el = document.getElementById('appFooter');
             if (!el || !IS_NATIVE) return;
             var up = getUpdatePlugin();
             if (!appVersion && up) { try { appVersion = await up.getVersion(); } catch (e) {} }
-            var action = updateInfo
-                ? '<button type="button" onclick="startUpdate()" class="mt-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl">Update to build ' + esc(updateInfo.build) + '</button>'
-                : '<button type="button" onclick="checkForUpdate(true)" class="px-3 py-2 text-indigo-400 text-xs font-semibold underline">Check for updates</button>';
+            var spin = '<svg class="animate-spin inline-block h-3.5 w-3.5 mr-1.5 align-[-2px]" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path d="M4 12a8 8 0 018-8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+            var action;
+            if (updating) action = '<div class="px-3 py-2 text-xs text-slate-400">' + spin + 'Downloading the update\u2026</div>';
+            else if (updateInfo) action = '<button type="button" onclick="startUpdate()" class="mt-2 px-4 py-2.5 bg-indigo-600 text-white text-sm font-semibold rounded-xl">Update to build ' + esc(updateInfo.build) + '</button>';
+            else if (updateStatus === 'checking') action = '<div class="px-3 py-2 text-xs text-slate-400">' + spin + 'Checking for updates\u2026</div>';
+            else if (updateStatus === 'latest') action = '<div class="px-3 py-2 text-xs font-semibold text-emerald-400">\u2713 You have the latest version</div>';
+            else if (updateStatus && updateStatus.indexOf('error:') === 0) action = '<div class="px-3 py-2 text-xs text-red-400">' + esc(updateStatus.slice(6)) + '</div>';
+            else action = '<button type="button" onclick="checkForUpdate(true)" class="px-3 py-2 text-indigo-400 text-xs font-semibold underline">Check for updates</button>';
             el.innerHTML = '<div>' + (appVersion ? 'Version ' + esc(appVersion.versionName) : 'Watch Vault') + '</div>' + action;
         }
         async function checkForUpdate(manual) {
             var up = getUpdatePlugin();
             if (!IS_NATIVE || !up) return;
+            if (manual) {
+                if (updateStatus === 'checking') return;
+                setUpdateStatus('checking');
+            }
             try {
                 if (!appVersion) appVersion = await up.getVersion();
                 var res = await fetch('https://api.github.com/repos/' + UPDATE_REPO + '/releases/latest', { headers: { Accept: 'application/vnd.github+json' } });
@@ -1449,14 +1465,15 @@
                 try { localStorage.setItem('wv_update_check', String(Date.now())); } catch (e) {}
                 if (latest > Number(appVersion.versionCode)) {
                     updateInfo = { build: latest, url: asset.browser_download_url };
-                    renderAppFooter();
-                    toast('Update available (build ' + latest + ')', 'Update', startUpdate);
+                    setUpdateStatus(null);
+                    if (!manual) toast('Update available (build ' + latest + ')', 'Update', startUpdate);
                 } else {
                     updateInfo = null;
-                    renderAppFooter();
-                    if (manual) toast('You have the latest version');
+                    if (manual) setUpdateStatus('latest', 10000); else renderAppFooter();
                 }
-            } catch (e) { if (manual) toast('Could not check for updates: ' + ((e && e.message) || e)); }
+            } catch (e) {
+                if (manual) setUpdateStatus('error:Could not check for updates', 6000); else renderAppFooter();
+            }
         }
         function autoCheckUpdate() {
             var last = 0;
@@ -1464,12 +1481,15 @@
             if (Date.now() - last > 6 * 3600 * 1000) checkForUpdate(false);
         }
         async function startUpdate() {
-            if (!updateInfo) return;
-            toast('Downloading the update...');
+            if (!updateInfo || updating) return;
+            updating = true;
+            renderAppFooter();
             try {
                 var r = await getUpdatePlugin().install({ url: updateInfo.url });
                 if (r && r.needsPermission) toast('Allow "Install unknown apps" for Watch Vault, then tap Update again.');
             } catch (e) { toast('Update failed: ' + ((e && e.message) || e)); }
+            updating = false;
+            renderAppFooter();
         }
         if (IS_NATIVE) {
             renderAppFooter();
@@ -1802,6 +1822,8 @@
         function toast(msg, actionLabel, actionFn) {
             var box = document.getElementById('toastBox');
             if (!box) return;
+            var dup = Array.prototype.some.call(box.children, function(c) { return c.firstChild && c.firstChild.textContent === msg; });
+            if (dup) return;
             var t = document.createElement('div');
             t.className = 'pointer-events-auto bg-slate-800 border border-slate-700 text-slate-100 text-sm rounded-2xl px-4 py-3 shadow-xl flex items-center gap-4 max-w-sm';
             var sp = document.createElement('span'); sp.textContent = msg; t.appendChild(sp);
