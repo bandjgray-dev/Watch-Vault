@@ -1287,6 +1287,11 @@
             } catch (e) { console.error(e); return null; }
         }
 
+        function shareName(w) { return ((w.brand || '') + ' ' + (w.model || '')).replace(/\s+/g, ' ').trim(); }
+        function shareIntro(w) {
+            var n = shareName(w);
+            return 'Attached are the watch details' + (n ? ' for ' + (/^the\s/i.test(n) ? '' : 'the ') + n : '') + '.';
+        }
         var shareBusy = false;
         async function runShare(btn, fn) {
             if (shareBusy) return;
@@ -1477,7 +1482,7 @@
                 if (!img) { closeShareModal(); await NP('Share').share({ title: title, text: txt, dialogTitle: 'Share watch details' }); return; }
                 var r = await NP('Filesystem').writeFile({ path: 'watch-report.jpg', data: await fileToB64(img), directory: 'CACHE' });
                 closeShareModal();
-                await NP('Share').share({ title: title, text: 'Attached are the watch details for ' + titleStr + '.', files: [r.uri], dialogTitle: mode === 'email' ? 'Send by email' : 'Share watch details' });
+                await NP('Share').share({ title: title, text: shareIntro(w), files: [r.uri], dialogTitle: mode === 'email' ? 'Send by email' : 'Share watch details' });
             } catch (e) { closeShareModal(); if (!isCancel(e)) toast('Could not share: ' + ((e && e.message) || e)); }
         }
 
@@ -1522,7 +1527,7 @@
             closeShareModal();
             var titleStr = (w.brand || '') + (w.model ? ' ' + w.model : '');
             var data = { title: 'Watch Details', text: txt };
-            if (canShareFiles(files)) { data.files = files; data.text = 'Attached are the watch details for ' + titleStr + '.'; }
+            if (canShareFiles(files)) { data.files = files; data.text = shareIntro(w); }
             if (navigator.share) navigator.share(data).catch(function() {});
             else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function() { toast("Details copied to clipboard"); });
         }
@@ -1538,7 +1543,7 @@
             var titleStr = (w.brand || '') + (w.model ? ' ' + w.model : '');
             var subject = "Watch Details";
             if (canShareFiles(files)) {
-                navigator.share({ title: subject, text: 'Attached are the watch details for ' + titleStr + '.', files: files }).catch(function() {});
+                navigator.share({ title: subject, text: shareIntro(w), files: files }).catch(function() {});
                 return;
             }
             if (files.length) toast("This browser can't attach the report image to an email automatically, so the email will open with the details as text instead.");
