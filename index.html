@@ -333,12 +333,11 @@
     <!-- Share Modal -->
     <div id="shareModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4">
         <div class="bg-slate-900 border border-slate-800 text-slate-100 rounded-3xl w-full max-w-sm max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
-            <h3 class="text-base font-bold text-white">Share / Export Options</h3>
+            <h3 class="text-base font-bold text-white">Share this watch</h3>
             <div id="shareOptionsBox" class="space-y-2 max-h-60 overflow-y-auto text-xs text-slate-300 pr-1"></div>
             <div class="flex flex-col gap-2 pt-2">
-                <button type="button" onclick="runShare(this, executeShareText)" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs py-2.5 rounded-xl">Share Text (SMS / App)</button>
-                <button type="button" onclick="runShare(this, executeEmailReport)" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs py-2.5 rounded-xl">Email Details</button>
-                <button type="button" onclick="runShare(this, executeGeneratePDF)" class="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs py-2.5 rounded-xl">Create PDF</button>
+                <button type="button" onclick="runShare(this, executeShareText)" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl py-3 px-4 text-left"><span class="block text-sm font-semibold">Share as picture</span><span class="block text-xs text-indigo-100/80">Text message, WhatsApp, email or any app</span></button>
+                <button type="button" onclick="runShare(this, executeGeneratePDF)" class="w-full bg-slate-800 hover:bg-slate-700 text-white rounded-xl py-3 px-4 text-left"><span class="block text-sm font-semibold">Share as PDF</span><span class="block text-xs text-slate-300">Save or send the report as a PDF file</span></button>
                 <button type="button" onclick="closeShareModal()" class="w-full bg-slate-950 text-slate-400 font-semibold text-xs py-2 rounded-xl mt-1">Cancel</button>
             </div>
         </div>
@@ -1472,7 +1471,7 @@
         async function nativeShare(w, mode) {
             var txt = buildShareTextPayload();
             var titleStr = (w.brand || '') + (w.model ? ' ' + w.model : '');
-            var title = mode === 'email' ? 'Watch Details' : titleStr;
+            var title = 'Watch Details';
             try {
                 var img = await renderReportImage(w);
                 if (!img) { closeShareModal(); await NP('Share').share({ title: title, text: txt, dialogTitle: 'Share watch details' }); return; }
@@ -1522,7 +1521,7 @@
             var files = reportImg ? [reportImg] : [];
             closeShareModal();
             var titleStr = (w.brand || '') + (w.model ? ' ' + w.model : '');
-            var data = { title: titleStr, text: txt };
+            var data = { title: 'Watch Details', text: txt };
             if (canShareFiles(files)) { data.files = files; data.text = 'Attached are the watch details for ' + titleStr + '.'; }
             if (navigator.share) navigator.share(data).catch(function() {});
             else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function() { toast("Details copied to clipboard"); });
