@@ -105,7 +105,7 @@
                 <h1 class="text-[26px] font-medium text-white leading-tight">Watch Vault</h1>
                 <div class="text-sm text-slate-400 leading-tight">Collection value: <span id="headerCollectionVal" class="text-white font-semibold">$0</span></div>
             </div>
-            <button type="button" onclick="openModal()" class="h-11 px-5 bg-indigo-600 hover:bg-indigo-500 font-medium text-[15px] rounded-full flex items-center gap-2 active:scale-95 transition-all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
+            <button type="button" onclick="openModal()" class="h-11 px-4 flex-none whitespace-nowrap bg-indigo-600 hover:bg-indigo-500 font-medium text-[15px] rounded-full flex items-center gap-1.5 active:scale-95 transition-all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
         </header>
 
         <!-- Backup & Restore (slim row) -->
@@ -1951,6 +1951,31 @@
                 var on = statusFilter === d[0];
                 return '<button type="button" data-s="' + d[0] + '" onclick="setStatusFilter(this.dataset.s)" class="flex-1 min-w-0 text-center pt-2"><span class="block text-[13px] font-medium ' + (on ? 'text-indigo-400' : 'text-slate-400') + '">' + d[1] + '</span><span class="block text-base font-semibold text-white leading-tight">' + counts[d[0]] + '</span><span class="block mx-auto mt-1.5 h-[3px] w-14 rounded-t-full ' + (on ? 'bg-indigo-400' : 'bg-transparent') + '"></span></button>';
             }).join('');
+        }
+        var reorderMode = false;
+        var ICON_LOCK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
+        var ICON_UNLOCK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/></svg>';
+        function setReorder(on) { reorderMode = on; render(); }
+        function toggleReorder() {
+            if (!reorderMode && !(sortMode === 'custom' && !searchQuery.trim())) {
+                toast('To move watches, set Sort to "My order" and clear the search.');
+                return;
+            }
+            setReorder(!reorderMode);
+        }
+        function renderReorderUi() {
+            var on = reorderMode && sortMode === 'custom' && !searchQuery.trim();
+            var btn = document.getElementById('reorderBtn'), bar = document.getElementById('reorderBar');
+            if (btn) {
+                btn.innerHTML = on ? ICON_UNLOCK : ICON_LOCK;
+                btn.className = 'w-10 h-10 flex-none flex items-center justify-center rounded-full ' + (on ? 'bg-white/10 text-indigo-400' : 'text-slate-300');
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                btn.setAttribute('aria-label', on ? 'Lock the watch order' : 'Unlock to reorder watches');
+            }
+            if (bar) {
+                bar.classList.toggle('hidden', !on);
+                if (on) bar.innerHTML = '<span>Reorder mode: press and drag \u2630 to move a watch.</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
+            }
         }
         function onSearch(v) { searchQuery = v; render(); }
         function onSort(v) { sortMode = v; try { localStorage.setItem('wv_sort', v); } catch (e) {} render(); }
