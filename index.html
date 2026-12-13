@@ -1166,7 +1166,6 @@
             if (w.images && w.images.length > 1) {
                 html += '<label class="' + rowCls + '"><input type="checkbox" id="sb_extra" checked class="rounded accent-indigo-600 mt-0.5"><span>Additional photos (' + (w.images.length - 1) + ')</span></label>';
             }
-            html += '<label class="' + rowCls + '"><input type="checkbox" id="sb_reportimg" checked class="rounded accent-indigo-600 mt-0.5"><span>Report picture (used by Share as picture)</span></label>';
             document.getElementById('shareOptionsBox').innerHTML = html;
             document.getElementById('shareModal').classList.remove('hidden');
             document.getElementById('shareModal').classList.add('flex');
@@ -1230,7 +1229,6 @@
         }
 
         async function renderReportImage(w, asPdf) {
-            if (!asPdf && !isShareChecked('sb_reportimg')) return null;
             try {
                 var m = getReportModel(w);
                 var allImgs = w.images || [];
