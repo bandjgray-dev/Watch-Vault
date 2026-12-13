@@ -1559,20 +1559,39 @@
             } catch (e) { if (!isCancel(e)) toast('Backup failed: ' + ((e && e.message) || e)); }
         }
 
+        // every share gets its own file name so Android/the receiving app never shows an older copy
+        function shareFileName(w, ext) {
+            var n = shareName(w).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'watch';
+            return n + '-details-' + Date.now().toString(36) + '.' + ext;
+        }
+        async function cleanShareCache() {
+            try {
+                var Fs = NP('Filesystem');
+                var l = await Fs.readdir({ path: '', directory: 'CACHE' });
+                (l.files || []).forEach(function(f) {
+                    var nm = f.name || f;
+                    var old = f.mtime && (Date.now() - f.mtime > 3600000);
+                    if (old && /-details-[a-z0-9]+\.(jpg|pdf)$/i.test(nm)) Fs.deleteFile({ path: nm, directory: 'CACHE' }).catch(function() {});
+                });
+            } catch (e) {}
+        }
+
         async function nativeShare(w, mode) {
+            cleanShareCache();
             var txt = buildShareTextPayload();
             var titleStr = (w.brand || '') + (w.model ? ' ' + w.model : '');
             var title = 'Watch Details';
             try {
                 var img = await renderReportImage(w);
                 if (!img) { closeShareModal(); await NP('Share').share({ title: title, text: txt, dialogTitle: 'Share watch details' }); return; }
-                var r = await NP('Filesystem').writeFile({ path: 'watch-report.jpg', data: await fileToB64(img), directory: 'CACHE' });
+                var r = await NP('Filesystem').writeFile({ path: shareFileName(w, 'jpg'), data: await fileToB64(img), directory: 'CACHE' });
                 closeShareModal();
                 await NP('Share').share({ title: title, text: shareIntro(w), files: [r.uri], dialogTitle: mode === 'email' ? 'Send by email' : 'Share watch details' });
             } catch (e) { closeShareModal(); if (!isCancel(e)) toast('Could not share: ' + ((e && e.message) || e)); }
         }
 
         async function nativePdf(w) {
+            cleanShareCache();
             var sel = getShareItems(w).filter(function(it) { return isShareChecked(it.id); });
             if (!sel.length && !isShareChecked('sb_cover') && !isShareChecked('sb_extra')) { toast('Select at least one item to include.'); return; }
             try {
@@ -1580,7 +1599,7 @@
                 if (!jpg) { toast('Could not create the PDF.'); return; }
                 var im = await loadImg(URL.createObjectURL(jpg));
                 var pdf = buildPdfFromJpeg(new Uint8Array(await jpg.arrayBuffer()), im.width, im.height);
-                var r = await NP('Filesystem').writeFile({ path: 'Watch-Details.pdf', data: await fileToB64(new Blob([pdf], { type: 'application/pdf' })), directory: 'CACHE' });
+                var r = await NP('Filesystem').writeFile({ path: shareFileName(w, 'pdf'), data: await fileToB64(new Blob([pdf], { type: 'application/pdf' })), directory: 'CACHE' });
                 closeShareModal();
                 await NP('Share').share({ title: 'Watch Details', files: [r.uri], dialogTitle: 'Save or share PDF' });
             } catch (e) { closeShareModal(); if (!isCancel(e)) toast('Could not create the PDF: ' + ((e && e.message) || e)); }
