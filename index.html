@@ -7,7 +7,7 @@
     
     <!-- PWA Manifest & Mobile Icons -->
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#0b0c10">
+    <meta name="theme-color" content="#1c1c21">
     <script>try { if (localStorage.getItem('wv_theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,25 +23,30 @@
         details.sec > summary::-webkit-details-marker { display: none; }
         details.sec[open] > summary .chev { transform: rotate(90deg); }
         .dragging { opacity: .85; box-shadow: 0 12px 34px rgba(0,0,0,.65); outline: 2px solid #6366f1; position: relative; z-index: 30; }
-        body { background-color: #0b0c10; }
+        body { background-color: #1c1c21; }
         body::before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
-            background: radial-gradient(120% 55% at 100% 0%, rgba(148,163,184,.09), transparent 60%),
-                        radial-gradient(100% 60% at 0% 100%, rgba(100,116,139,.09), transparent 60%),
-                        linear-gradient(165deg, #0d0e12 0%, #12141a 50%, #16181e 100%); }
-        body::after { content: ''; position: fixed; z-index: -1; pointer-events: none; width: 160vw; height: 160vw; left: -30vw; top: 62vh; border-radius: 50%;
-            background: radial-gradient(circle at 50% 0%, rgba(203,213,225,.05), rgba(203,213,225,.015) 55%, transparent 68%); }
-        .bg-slate-950 { background-color: #0f1115 !important; }
-        .bg-slate-900 { background-color: #1b1e25 !important; }
+            background: radial-gradient(120% 50% at 100% 0%, rgba(168,199,250,.05), transparent 60%), linear-gradient(180deg, #1c1c21 0%, #1f1f25 100%); }
+        body::after { content: ''; position: fixed; z-index: -1; pointer-events: none; width: 160vw; height: 160vw; left: -30vw; top: 70vh; border-radius: 50%;
+            background: radial-gradient(circle at 50% 0%, rgba(203,213,225,.035), rgba(203,213,225,.01) 55%, transparent 68%); }
+        .bg-slate-950 { background-color: #18181d !important; }
+        .bg-slate-900 { background-color: #26262c !important; }
         .border-slate-800, .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,.12) !important; }
-        .bg-indigo-600 { background-color: #2f6fd6 !important; }
-        .hover\:bg-indigo-500:hover { background-color: #3b7be5 !important; }
-        .text-indigo-400, .text-indigo-300 { color: #8fb4ff !important; }
-        .border-indigo-400, .border-indigo-500 { border-color: #8fb4ff !important; }
-        #detailModal { background: linear-gradient(165deg, #0d0e12 0%, #12141a 55%, #16181e 100%) !important; }
-        #detailModal .bg-slate-950 { background-color: rgba(15,17,21,.88) !important; }
-        .glass { position: relative; overflow: hidden; background: linear-gradient(145deg, rgba(22,24,30,.92), rgba(30,33,41,.85)); border: 1px solid rgba(255,255,255,.08); border-radius: 24px; box-shadow: 0 6px 18px rgba(0,0,0,.45); }
+        .bg-indigo-600 { background-color: #a8c7fa !important; }
+        .bg-indigo-600, .bg-indigo-600 * { color: #062e6f !important; }
+        .hover\:bg-indigo-500:hover { background-color: #bcd4fb !important; }
+        .text-indigo-400, .text-indigo-300 { color: #a8c7fa !important; }
+        .border-indigo-400, .border-indigo-500 { border-color: #a8c7fa !important; }
+        #detailModal { background: linear-gradient(180deg, #1c1c21 0%, #1f1f25 100%) !important; }
+        #detailModal .bg-slate-950 { background-color: rgba(24,24,29,.92) !important; }
+        .glass { position: relative; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); border-radius: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
         .glass > * { position: relative; z-index: 1; }
-        .dragging { outline: 2px solid #8fb4ff; }
+        .dragging { outline: 2px solid #a8c7fa; }
+        .chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 500; white-space: nowrap; border: 1px solid rgba(255,255,255,.2); color: #e6e9f1; background: transparent; }
+        .chip.on { background: rgba(168,199,250,.18); border-color: transparent; color: #eaf0fe; padding-left: 10px; }
+        .tag { display: inline-block; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 500; background: rgba(255,255,255,.09); color: #c3cbe0; }
+        .tag-sale { background: rgba(168,199,250,.18); color: #a8c7fa; }
+        .tag-sold { background: rgba(255,123,123,.16); color: #ff8a8a; }
+        .tag-warn { background: rgba(245,176,76,.16); color: #f5b04c; }
         #lbPrev, #lbNext, #lbCount { transition: opacity .5s; }
         html { padding-top: var(--safe-area-inset-top, 0px); padding-bottom: var(--safe-area-inset-bottom, 0px); }
         #detailModal { padding-top: var(--safe-area-inset-top, 0px); }
@@ -77,6 +82,14 @@
         html.light #detailModal .bg-slate-950 { background-color: rgba(246,248,251,.92) !important; }
         html.light #lightboxModal .text-white { color: #ffffff !important; }
         html.light #lightboxModal .bg-slate-800, html.light #lightboxModal .bg-slate-800\/70 { background-color: rgba(30,41,59,.85) !important; }
+        html.light .bg-indigo-600 { background-color: #2f6fd6 !important; }
+        html.light .hover\:bg-indigo-500:hover { background-color: #3b7be5 !important; }
+        html.light .chip { border-color: rgba(15,23,42,.2); color: #1e293b; }
+        html.light .chip.on { background: rgba(29,95,208,.14); color: #1d4fb0; border-color: transparent; }
+        html.light .tag { background: rgba(15,23,42,.07); color: #334155; }
+        html.light .tag-sale { background: rgba(29,95,208,.12); color: #1d5fd0; }
+        html.light .tag-sold { background: rgba(220,38,38,.10); color: #b91c1c; }
+        html.light .tag-warn { background: rgba(180,83,9,.12); color: #b45309; }
         html.light #toastBox > div { background-color: #1e293b !important; border-color: #334155 !important; }
         html.light #toastBox span { color: #f1f5f9 !important; }
         html.light #toastBox button { color: #8fb4ff !important; }
@@ -89,38 +102,40 @@
         <!-- Top Header & Actions -->
         <header class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-                <h1 class="text-xl font-semibold text-white leading-tight">Watch Vault</h1>
-                <div class="text-[13px] text-slate-400 leading-tight">Collection value <span id="headerCollectionVal" class="text-white font-semibold">$0</span></div>
+                <h1 class="text-[26px] font-medium text-white leading-tight">Watch Vault</h1>
+                <div class="text-sm text-slate-400 leading-tight">Collection value: <span id="headerCollectionVal" class="text-white font-semibold">$0</span></div>
             </div>
-            <button type="button" onclick="openModal()" class="h-10 px-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm rounded-xl flex items-center gap-1.5 active:scale-95 transition-all"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
+            <button type="button" onclick="openModal()" class="h-11 px-5 bg-indigo-600 hover:bg-indigo-500 font-medium text-[15px] rounded-full flex items-center gap-2 active:scale-95 transition-all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
         </header>
 
         <!-- Backup & Restore (slim row) -->
-        <div class="flex items-center justify-between gap-2 -my-1">
-            <div id="backupStatus" class="min-w-0 text-[11px] leading-tight text-slate-400"></div>
-            <div class="flex flex-none">
-                <button type="button" aria-label="Export backup" onclick="exportBackup()" class="px-3 py-2 text-xs font-semibold text-indigo-400 rounded-lg active:bg-slate-900">Export</button>
-                <button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="px-3 py-2 text-xs font-semibold text-indigo-400 rounded-lg active:bg-slate-900">Import</button>
-                <button type="button" id="themeBtn" aria-label="Switch between dark and light theme" onclick="toggleTheme()" class="w-9 h-9 flex items-center justify-center text-slate-300 rounded-lg active:bg-slate-900"></button>
+        <div class="flex items-center justify-between gap-2">
+            <div id="backupStatus" class="min-w-0 text-xs leading-tight text-slate-400"></div>
+            <div class="flex flex-none items-center">
+                <button type="button" aria-label="Export backup" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 20h14"/></svg>Export</button>
+                <button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Import</button>
+                <button type="button" id="themeBtn" aria-label="Switch between dark and light theme" onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center text-slate-300 rounded-full active:bg-slate-900"></button>
             </div>
             <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
         </div>
 
-        <!-- Search & Sort -->
-        <div class="flex items-center gap-2">
-            <div class="flex-1 min-w-0 flex items-center gap-2.5 h-10 px-3.5 bg-slate-900 border border-slate-800 rounded-xl text-slate-400">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-                <input id="searchBox" type="search" aria-label="Search watches" placeholder="Search watches" oninput="onSearch(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-[15px] text-slate-100 placeholder-slate-400">
+        <!-- Search, sort and order lock in one pill -->
+        <div class="flex items-center h-12 pl-4 pr-1 bg-slate-900 border border-slate-800 rounded-full text-slate-400">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <input id="searchBox" type="search" aria-label="Search watches" placeholder="Search watches" oninput="onSearch(this.value)" class="flex-1 min-w-0 bg-transparent outline-none text-base text-slate-100 px-3 placeholder-slate-400">
+            <div id="sortWrap" class="relative w-10 h-10 flex-none flex items-center justify-center text-slate-400">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>
+                <select id="sortSelect" aria-label="Sort watches" onchange="onSort(this.value)" class="absolute inset-0 w-full h-full opacity-0">
+                    <option value="custom">My order</option>
+                    <option value="value-desc">Value: high to low</option>
+                    <option value="value-asc">Value: low to high</option>
+                    <option value="brand">Brand A-Z</option>
+                    <option value="added">Newest added</option>
+                    <option value="purchase">Purchase date</option>
+                </select>
             </div>
-            <select id="sortSelect" aria-label="Sort watches" onchange="onSort(this.value)" class="flex-none w-[118px] h-10 bg-slate-900 border border-slate-800 rounded-xl px-2 text-[13px] text-slate-200 focus:outline-none">
-                <option value="custom">My order</option>
-                <option value="value-desc">Value: high</option>
-                <option value="value-asc">Value: low</option>
-                <option value="brand">Brand A-Z</option>
-                <option value="added">Newest added</option>
-                <option value="purchase">Purchase date</option>
-            </select>
-            <button type="button" id="reorderBtn" onclick="toggleReorder()" class="w-10 h-10 flex-none flex items-center justify-center rounded-xl border border-slate-800 bg-slate-900 text-slate-300"></button>
+            <span class="w-px h-6 bg-slate-800 mx-1 flex-none"></span>
+            <button type="button" id="reorderBtn" onclick="toggleReorder()" class="w-10 h-10 flex-none flex items-center justify-center rounded-full text-slate-300"></button>
         </div>
 
         <!-- Status Filter -->
@@ -665,10 +680,10 @@
             var cats = allCategories.slice();
             watches.forEach(function(w) { (w.categories || []).forEach(function(c) { if (cats.indexOf(c) === -1) cats.push(c); }); });
             if (activeCategoryFilter !== 'All' && cats.indexOf(activeCategoryFilter) === -1) activeCategoryFilter = 'All';
-            var base = ' text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap border transition-all';
+            var check = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
             function btn(cat) {
                 var on = activeCategoryFilter === cat;
-                return '<button data-cat="' + esc(cat) + '" onclick="setFilter(this.dataset.cat, this)" class="filter-btn ' + (on ? 'active text-indigo-400 border-indigo-400 bg-transparent' : 'text-slate-100 border-slate-800 bg-transparent') + base + '">' + esc(cat) + '</button>';
+                return '<button data-cat="' + esc(cat) + '" onclick="setFilter(this.dataset.cat, this)" class="chip' + (on ? ' on' : '') + '">' + (on ? check : '') + esc(cat) + '</button>';
             }
             filterContainer.innerHTML = btn('All') + cats.map(btn).join('');
         }
@@ -1504,7 +1519,7 @@
         function applyTheme(t) {
             document.documentElement.classList.toggle('light', t === 'light');
             var m = document.querySelector('meta[name="theme-color"]');
-            if (m) m.setAttribute('content', t === 'light' ? '#eef1f6' : '#0b0c10');
+            if (m) m.setAttribute('content', t === 'light' ? '#eef1f6' : '#1c1c21');
             var b = document.getElementById('themeBtn');
             if (b) b.innerHTML = t === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
             if (IS_NATIVE) {
@@ -1934,33 +1949,8 @@
             var defs = [['all', 'All'], ['collection', 'Collection'], ['forsale', 'For Sale'], ['sold', 'Sold']];
             el.innerHTML = defs.map(function(d) {
                 var on = statusFilter === d[0];
-                return '<button type="button" data-s="' + d[0] + '" onclick="setStatusFilter(this.dataset.s)" class="flex-1 min-w-0 text-center py-2 border-b-2 ' + (on ? 'border-indigo-400' : 'border-transparent') + '"><span class="block text-xs font-semibold ' + (on ? 'text-indigo-400' : 'text-slate-400') + '">' + d[1] + '</span><span class="block text-[15px] font-bold text-white leading-tight">' + counts[d[0]] + '</span></button>';
+                return '<button type="button" data-s="' + d[0] + '" onclick="setStatusFilter(this.dataset.s)" class="flex-1 min-w-0 text-center pt-2"><span class="block text-[13px] font-medium ' + (on ? 'text-indigo-400' : 'text-slate-400') + '">' + d[1] + '</span><span class="block text-base font-semibold text-white leading-tight">' + counts[d[0]] + '</span><span class="block mx-auto mt-1.5 h-[3px] w-14 rounded-t-full ' + (on ? 'bg-indigo-400' : 'bg-transparent') + '"></span></button>';
             }).join('');
-        }
-        var reorderMode = false;
-        var ICON_LOCK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>';
-        var ICON_UNLOCK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/></svg>';
-        function setReorder(on) { reorderMode = on; render(); }
-        function toggleReorder() {
-            if (!reorderMode && !(sortMode === 'custom' && !searchQuery.trim())) {
-                toast('To move watches, set Sort to "My order" and clear the search.');
-                return;
-            }
-            setReorder(!reorderMode);
-        }
-        function renderReorderUi() {
-            var on = reorderMode && sortMode === 'custom' && !searchQuery.trim();
-            var btn = document.getElementById('reorderBtn'), bar = document.getElementById('reorderBar');
-            if (btn) {
-                btn.innerHTML = on ? ICON_UNLOCK : ICON_LOCK;
-                btn.className = 'w-10 h-10 flex-none flex items-center justify-center rounded-xl border bg-slate-900 ' + (on ? 'border-indigo-400 text-indigo-400' : 'border-slate-800 text-slate-300');
-                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-                btn.setAttribute('aria-label', on ? 'Lock the watch order' : 'Unlock to reorder watches');
-            }
-            if (bar) {
-                bar.classList.toggle('hidden', !on);
-                if (on) bar.innerHTML = '<span>Reorder mode: press and drag \u2630 to move a watch.</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
-            }
         }
         function onSearch(v) { searchQuery = v; render(); }
         function onSort(v) { sortMode = v; try { localStorage.setItem('wv_sort', v); } catch (e) {} render(); }
@@ -2029,6 +2019,8 @@
             renderReorderUi();
             var sel = document.getElementById('sortSelect');
             if (sel && sel.value !== sortMode) sel.value = sortMode;
+            var sw = document.getElementById('sortWrap');
+            if (sw) { sw.classList.toggle('text-indigo-400', sortMode !== 'custom'); sw.classList.toggle('text-slate-400', sortMode === 'custom'); }
 
             var list = document.getElementById('watchList');
             if (!list) return;
@@ -2051,19 +2043,19 @@
                 var thumb = hasImg ? '<img src="' + esc(w.thumb || w.images[0]) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">No photo</div>';
                 var soldOv = isSold ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="text-red-400 font-extrabold text-2xl tracking-widest -rotate-12 bg-black/60 px-2 py-0.5 rounded-md">SOLD</span></div>' : '';
                 var meta = [w.refNumber ? 'Ref ' + w.refNumber : '', w.dateOfManufacture || ''].filter(Boolean).map(esc).join(' &middot; ');
-                var line = isSold ? '<span class="text-red-400">Sold</span>'
-                    : status === 'forsale' ? '<span class="text-indigo-400">For sale' + (w.askingPrice ? ' &middot; Asking $' + esc(Number(w.askingPrice).toLocaleString()) : '') + '</span>'
-                    : '<span class="text-slate-400">Collection</span>';
-                if (st && !isSold && (st.overdue || st.soon)) line += ' <span class="text-amber-400">&middot; ' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>';
+                var line = isSold ? '<span class="tag tag-sold">Sold</span>'
+                    : status === 'forsale' ? '<span class="tag tag-sale">For sale' + (w.askingPrice ? ' &middot; Asking $' + esc(Number(w.askingPrice).toLocaleString()) : '') + '</span>'
+                    : '<span class="tag">Collection</span>';
+                if (st && !isSold && (st.overdue || st.soon)) line += '<span class="tag tag-warn">' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>';
                 var handle = (canDrag && reorderMode) ? '<div class="drag-handle flex items-center justify-center w-11 h-11 -mr-2 text-slate-400 text-xl select-none cursor-grab flex-none" style="touch-action:none" title="Press and drag to reorder">&#9776;</div>' : '';
                 var openCall = 'openDetailModal(' + w.id + ')';
                 return '<div data-wid="' + w.id + '" class="glass flex gap-4 p-3 mb-3 items-center">' +
                     '<div class="relative w-[116px] h-[116px] rounded-xl overflow-hidden flex-none bg-slate-950 cursor-pointer" onclick="' + openCall + '">' + thumb + soldOv + '</div>' +
                     '<div class="min-w-0 flex-1 cursor-pointer space-y-1" onclick="' + openCall + '">' +
-                        '<div class="text-[17px] font-semibold text-white truncate tracking-tight">' + esc(w.brand || '') + '</div>' +
-                        '<div class="text-[15px] text-slate-100 line-clamp-2">' + esc(w.model || '') + '</div>' +
-                        '<div class="text-sm text-slate-400 truncate">' + meta + '</div>' +
-                        '<div class="text-sm font-semibold">' + line + '</div>' +
+                        '<div class="text-[19px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
+                        '<div class="text-[16px] text-slate-100 line-clamp-2">' + esc(w.model || '') + '</div>' +
+                        '<div class="text-[14px] text-slate-400 truncate">' + meta + '</div>' +
+                        '<div class="flex flex-wrap items-center gap-1.5 pt-1">' + line + '</div>' +
                     '</div>' + handle + '</div>';
             }).join('');
 
