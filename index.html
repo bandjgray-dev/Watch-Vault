@@ -7,6 +7,7 @@
     
     <!-- PWA Manifest & Mobile Icons -->
     <link rel="manifest" href="manifest.json">
+    <meta name="color-scheme" content="dark light">
     <meta name="theme-color" content="#1c1c21">
     <script>try { if (localStorage.getItem('wv_theme') === 'light') document.documentElement.classList.add('light'); } catch (e) {}</script>
     <meta name="mobile-web-app-capable" content="yes">
@@ -23,11 +24,9 @@
         details.sec > summary::-webkit-details-marker { display: none; }
         details.sec[open] > summary .chev { transform: rotate(90deg); }
         .dragging { opacity: .85; box-shadow: 0 12px 34px rgba(0,0,0,.65); outline: 2px solid #6366f1; position: relative; z-index: 30; }
+        html { color-scheme: dark; }
+        html.light { color-scheme: light; }
         body { background-color: #1c1c21; }
-        body::before { content: ''; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; pointer-events: none;
-            background: radial-gradient(120% 50% at 100% 0%, rgba(168,199,250,.05), transparent 60%), linear-gradient(180deg, #1c1c21 0%, #1f1f25 100%); }
-        body::after { content: ''; position: fixed; z-index: -1; pointer-events: none; width: 160vw; height: 160vw; left: -30vw; top: 70vh; border-radius: 50%;
-            background: radial-gradient(circle at 50% 0%, rgba(203,213,225,.035), rgba(203,213,225,.01) 55%, transparent 68%); }
         .bg-slate-950 { background-color: #18181d !important; }
         .bg-slate-900 { background-color: #26262c !important; }
         .border-slate-800, .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,.12) !important; }
@@ -53,8 +52,6 @@
         body, button, input, select, textarea { font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important; }
         /* ---------- light theme ---------- */
         html.light body { background-color: #eef1f6; }
-        html.light body::before { background: radial-gradient(120% 55% at 100% 0%, rgba(100,130,200,.14), transparent 60%), radial-gradient(100% 60% at 0% 100%, rgba(120,140,190,.10), transparent 60%), linear-gradient(165deg, #f6f8fb 0%, #edf0f6 50%, #e8ecf4 100%); }
-        html.light body::after { background: radial-gradient(circle at 50% 0%, rgba(90,110,170,.07), rgba(90,110,170,.02) 55%, transparent 68%); }
         html.light .bg-slate-950 { background-color: #f4f6fa !important; }
         html.light .bg-slate-900 { background-color: #ffffff !important; }
         html.light .bg-slate-950\/50 { background-color: rgba(15,23,42,.04) !important; }

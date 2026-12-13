@@ -11,7 +11,8 @@ if (!html.includes(cdn)) {
   console.error('Could not find the Tailwind CDN tag in index.html');
   process.exit(1);
 }
-html = html.replace(cdn, '<link rel="stylesheet" href="tailwind.css">');
+html = html.replace(cdn, '');
+html = html.replace('</head>', '<link rel="stylesheet" href="tailwind.css">\n</head>');
 
 const fs1 = '<!--font-start-->', fs2 = '<!--font-end-->';
 const a = html.indexOf(fs1), b = html.indexOf(fs2);
