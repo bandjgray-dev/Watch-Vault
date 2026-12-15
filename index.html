@@ -1646,7 +1646,7 @@
                 '<button type="button" aria-label="Previous watch" onclick="carStep(-1)" class="' + nav + ' left-0" style="top:34%">' + CAR_L + '</button>' +
                 '<button type="button" aria-label="Next watch" onclick="carStep(1)" class="' + nav + ' right-0" style="top:34%">' + CAR_R + '</button></div>' +
                 '<div id="carDots" class="flex justify-center items-center gap-2 pt-1 h-4"></div>' +
-                (swiped ? '' : '<div id="carHint" class="flex justify-center pt-3"><span class="text-xs text-slate-400 border border-slate-800 rounded-full px-3.5 py-1.5">Swipe to explore the collection</span></div>') +
+                '<div id="carHint" class="flex justify-center pt-3 pb-2"><span class="text-xs text-slate-400 border border-slate-800 rounded-full px-3.5 py-1.5">Swipe to explore the collection</span></div>' +
                 (canMove ? '<div class="flex justify-center gap-3 pt-3"><button type="button" onclick="moveCarouselItem(-1)" class="chip">&lsaquo; Move earlier</button><button type="button" onclick="moveCarouselItem(1)" class="chip">Move later &rsaquo;</button></div>' : '');
             var track = document.getElementById('carTrack');
             if (!track) return;
@@ -1683,9 +1683,7 @@
                 carSyncImages();
                 carDots();
                 if (moved) {
-                    var hint = document.getElementById('carHint');
-                    if (hint) hint.remove();
-                    try { localStorage.setItem('wv_swiped', '1'); } catch (e) {}
+                                        try { localStorage.setItem('wv_swiped', '1'); } catch (e) {}
                 }
             }
         }
