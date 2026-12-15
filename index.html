@@ -373,8 +373,7 @@
                 </section>
                 <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Backup</div>
-                    <div id="backupStatus" class="text-sm text-slate-400 mb-2"></div>
-                    <div class="flex gap-2"><button type="button" aria-label="Export backup" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 20h14"/></svg>Export</button><button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Import</button></div>
+                    <div class="flex items-center justify-between gap-1"><div id="backupStatus" class="min-w-0 text-xs leading-tight text-slate-400"></div><div class="flex flex-none items-center"><button type="button" aria-label="Export backup" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 20h14"/></svg>Export</button><button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Import</button></div></div>
                     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
                 </section>
                 <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -2150,7 +2149,7 @@
             }
             if (bar) {
                 bar.classList.toggle('hidden', !on);
-                if (on) bar.innerHTML = '<span>' + (layoutMode === 'carousel' ? 'Reorder mode: use the buttons under the watch to move it.' : 'Reorder mode: press and drag \u2630 to move a watch.') + '</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
+                if (on) bar.innerHTML = '<span>' + (layoutMode === 'carousel' ? 'Reorder mode: use the buttons above the watches to move it.' : 'Reorder mode: press and drag \u2630 to move a watch.') + '</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
             }
         }
         function onSearch(v) { searchQuery = v; render(); }
