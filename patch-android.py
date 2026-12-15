@@ -42,6 +42,11 @@ if os.path.exists(mpath):
         m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>')
         open(mpath, 'w').write(m)
         print('Added REQUEST_INSTALL_PACKAGES')
+    m = open(mpath).read()
+    if 'android.permission.VIBRATE' not in m:
+        m = m.replace('</manifest>', '    <uses-permission android:name="android.permission.VIBRATE" />\n</manifest>')
+        open(mpath, 'w').write(m)
+        print('Added VIBRATE')
 else:
     sys.exit('Could not find ' + mpath)
 

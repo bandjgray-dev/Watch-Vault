@@ -26,35 +26,46 @@
         .dragging { opacity: .85; box-shadow: 0 12px 34px rgba(0,0,0,.65); outline: 2px solid #6366f1; position: relative; z-index: 30; }
         html { color-scheme: dark; }
         html.light { color-scheme: light; }
+        :root { --acc:#a8c7fa; --acc-h:#bcd4fb; --acc-on:#062e6f; --acc-rgb:168,199,250; --acc-t:#a8c7fa; --acc-chip:#eaf0fe; }
         body { background-color: #1c1c21; }
         .bg-slate-950 { background-color: #18181d !important; }
         .bg-slate-900 { background-color: #26262c !important; }
         .border-slate-800, .divide-slate-800 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255,255,255,.12) !important; }
-        .bg-indigo-600 { background-color: #a8c7fa !important; }
-        .bg-indigo-600, .bg-indigo-600 * { color: #062e6f !important; }
-        .hover\:bg-indigo-500:hover { background-color: #bcd4fb !important; }
-        .text-indigo-400, .text-indigo-300 { color: #a8c7fa !important; }
-        .border-indigo-400, .border-indigo-500 { border-color: #a8c7fa !important; }
+        .bg-indigo-600 { background-color: var(--acc) !important; }
+        .bg-indigo-400 { background-color: var(--acc) !important; }
+        .bg-indigo-600, .bg-indigo-600 * { color: var(--acc-on) !important; }
+        .hover\:bg-indigo-500:hover { background-color: var(--acc-h) !important; }
+        .text-indigo-400, .text-indigo-300 { color: var(--acc-t) !important; }
+        .border-indigo-400, .border-indigo-500 { border-color: var(--acc-t) !important; }
         #detailModal { background: linear-gradient(180deg, #1c1c21 0%, #1f1f25 100%) !important; }
         #detailModal .bg-slate-950 { background-color: rgba(24,24,29,.92) !important; }
         .glass { position: relative; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); border-radius: 22px; box-shadow: 0 1px 3px rgba(0,0,0,.35); }
         .glass > * { position: relative; z-index: 1; }
-        .dragging { outline: 2px solid #a8c7fa; }
+        .dragging { outline: 2px solid var(--acc); }
         .chip { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 36px; padding: 0 14px; border-radius: 10px; font-size: 14px; font-weight: 500; white-space: nowrap; border: 1px solid rgba(255,255,255,.2); color: #e6e9f1; background: transparent; }
-        .chip.on { background: rgba(168,199,250,.18); border-color: transparent; color: #eaf0fe; padding-left: 10px; }
+        .chip.on { background: rgba(var(--acc-rgb),.18); border-color: transparent; color: var(--acc-chip); padding-left: 10px; }
         .tag { display: inline-block; border-radius: 8px; padding: 4px 10px; font-size: 13px; font-weight: 500; background: rgba(255,255,255,.09); color: #c3cbe0; }
-        .tag-sale { background: rgba(168,199,250,.18); color: #a8c7fa; }
+        .tag-sale { background: rgba(var(--acc-rgb),.18); color: var(--acc-t); }
         .tag-sold { background: rgba(255,123,123,.16); color: #ff8a8a; }
         .tag-warn { background: rgba(245,176,76,.16); color: #f5b04c; }
         .car-card { flex: none; width: min(54vw,236px); scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); transform-origin: center; transition: transform .12s linear, opacity .12s linear; cursor: pointer; }
         html.light .car-card { background: #ffffff; border-color: rgba(15,23,42,.10); box-shadow: 0 2px 10px rgba(15,23,42,.10); }
         #carouselBox:not(.hidden) { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 300px); min-height: calc(100dvh - 300px); }
+        .car-fade { position: absolute; left: 0; right: 0; bottom: -1px; height: 40%; pointer-events: none; background: linear-gradient(to bottom, rgba(35,35,40,0), #232328); }
+        html.light .car-fade { background: linear-gradient(to bottom, rgba(255,255,255,0), #ffffff); }
+        #watchList.gridv { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .gcard { border-radius: 18px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); cursor: pointer; }
+        html.light .gcard { background: #ffffff; border-color: rgba(15,23,42,.10); box-shadow: 0 2px 10px rgba(15,23,42,.10); }
+        #pickModal:not(.hidden) { display: flex; }
+        .swatch { width: 40px; height: 40px; border-radius: 999px; border: 2px solid transparent; box-shadow: inset 0 0 0 2px rgba(0,0,0,.25); }
+        .swatch.on { border-color: #ffffff; }
+        html.light .swatch.on { border-color: #0f172a; }
         .seg { display: flex; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
         .seg button { flex: 1; padding: 11px 12px; font-size: 14px; font-weight: 500; color: #c9cfdd; }
-        .seg button.on { background: rgba(168,199,250,.2); color: #eaf0fe; }
+        .seg button.on { background: rgba(var(--acc-rgb),.2); color: var(--acc-chip); }
         html.light .seg { border-color: rgba(15,23,42,.2); }
         html.light .seg button { color: #475569; }
-        html.light .seg button.on { background: rgba(29,95,208,.14); color: #1d4fb0; }
+        html.light .seg button.on { background: rgba(var(--acc-rgb),.14); color: var(--acc-chip); }
         #lbPrev, #lbNext, #lbCount { transition: opacity .5s; }
         html { padding-top: var(--safe-area-inset-top, 0px); padding-bottom: var(--safe-area-inset-bottom, 0px); }
         #detailModal { padding-top: var(--safe-area-inset-top, 0px); }
@@ -74,9 +85,9 @@
         html.light .text-slate-100, html.light .text-slate-200, html.light .hover\:text-slate-200:hover, html.light .hover\:text-white:hover { color: #1e293b !important; }
         html.light .text-slate-300 { color: #334155 !important; }
         html.light .text-slate-400, html.light .placeholder-slate-400::placeholder { color: #5b6b82 !important; }
-        html.light .text-indigo-400, html.light .text-indigo-300, html.light .hover\:text-indigo-300:hover { color: #1d5fd0 !important; }
-        html.light .border-indigo-400, html.light .border-indigo-500 { border-color: #2f6fd6 !important; }
-        html.light .bg-indigo-400 { background-color: #2f6fd6 !important; }
+        html.light .text-indigo-400, html.light .text-indigo-300, html.light .hover\:text-indigo-300:hover { color: var(--acc-t) !important; }
+        html.light .border-indigo-400, html.light .border-indigo-500 { border-color: var(--acc-t) !important; }
+        html.light .bg-indigo-400 { background-color: var(--acc) !important; }
         html.light .bg-slate-600 { background-color: #cbd5e1 !important; }
         html.light .text-amber-400, html.light .text-amber-300 { color: #b45309 !important; }
         html.light .text-red-400, html.light .text-red-300, html.light .hover\:text-red-300:hover { color: #dc2626 !important; }
@@ -88,12 +99,12 @@
         html.light #detailModal .bg-slate-950 { background-color: rgba(246,248,251,.92) !important; }
         html.light #lightboxModal .text-white { color: #ffffff !important; }
         html.light #lightboxModal .bg-slate-800, html.light #lightboxModal .bg-slate-800\/70 { background-color: rgba(30,41,59,.85) !important; }
-        html.light .bg-indigo-600 { background-color: #2f6fd6 !important; }
-        html.light .hover\:bg-indigo-500:hover { background-color: #3b7be5 !important; }
+        html.light .bg-indigo-600 { background-color: var(--acc) !important; }
+        html.light .hover\:bg-indigo-500:hover { background-color: var(--acc-h) !important; }
         html.light .chip { border-color: rgba(15,23,42,.2); color: #1e293b; }
-        html.light .chip.on { background: rgba(29,95,208,.14); color: #1d4fb0; border-color: transparent; }
+        html.light .chip.on { background: rgba(var(--acc-rgb),.14); color: var(--acc-chip); border-color: transparent; }
         html.light .tag { background: rgba(15,23,42,.07); color: #334155; }
-        html.light .tag-sale { background: rgba(29,95,208,.12); color: #1d5fd0; }
+        html.light .tag-sale { background: rgba(var(--acc-rgb),.12); color: var(--acc-t); }
         html.light .tag-sold { background: rgba(220,38,38,.10); color: #b91c1c; }
         html.light .tag-warn { background: rgba(180,83,9,.12); color: #b45309; }
         html.light #toastBox > div { background-color: #1e293b !important; border-color: #334155 !important; }
@@ -134,14 +145,14 @@
         <div id="statusFilters" class="flex border-b border-slate-800 mb-1"></div>
 
         <!-- Horizontal Scroll Category Bar -->
-        <div class="flex gap-2 overflow-x-auto no-scrollbar mb-3" id="catFilters">
+        <div class="flex items-start gap-2 mb-3"><div class="flex-1 min-w-0 flex gap-2 overflow-x-auto no-scrollbar" id="catFilters">
             <button onclick="setFilter('All', this)" class="filter-btn active bg-indigo-600 text-white text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-indigo-500 shadow-sm transition-all">All</button>
             <button onclick="setFilter('Diver', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Diver</button>
             <button onclick="setFilter('Dress', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Dress</button>
             <button onclick="setFilter('Chronograph', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Chronograph</button>
             <button onclick="setFilter('Field', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Field</button>
             <button onclick="setFilter('Vintage', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Vintage</button>
-        </div>
+        </div><button type="button" id="pickBtn" aria-label="Surprise me: pick a watch to wear" onclick="openPick()" class="chip" style="padding:0;width:40px;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg></button></div>
 
         <!-- Watch Cards Container -->
         <div id="reorderBar" class="hidden flex items-center justify-between gap-3 text-xs text-slate-300 bg-slate-900 border border-indigo-400 rounded-xl px-3 py-2"></div>
@@ -344,6 +355,7 @@
                     <div class="flex justify-between gap-4 py-2.5 text-[15px]"><span class="text-slate-400">Serial number</span><span id="detSerial" class="text-slate-100 text-right font-mono"></span></div>
                 </div>
                 <div id="detSpecsSection"></div>
+                <div id="detWearSection" class="mt-4"></div>
                 <div id="detServiceSection"></div>
                 <div>
                     <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Notes</h4>
@@ -351,6 +363,11 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- Watch of the day -->
+    <div id="pickModal" class="hidden fixed inset-0 z-50 items-center justify-center p-5" style="background:rgba(0,0,0,.6)" onclick="if(event.target===this)closePick()">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden" id="pickBody"></div>
     </div>
 
     <!-- Settings -->
@@ -370,12 +387,24 @@
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Theme</div>
                     <div class="seg"><button type="button" data-theme="dark" onclick="setTheme('dark')">Dark</button><button type="button" data-theme="light" onclick="setTheme('light')">Light</button></div>
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Watch view</div>
-                    <div class="seg"><button type="button" data-layout="carousel" onclick="setLayout('carousel')">Carousel</button><button type="button" data-layout="list" onclick="setLayout('list')">Vertical list</button></div>
+                    <div class="seg"><button type="button" data-layout="carousel" onclick="setLayout('carousel')">Carousel</button><button type="button" data-layout="list" onclick="setLayout('list')">List</button><button type="button" data-layout="grid" onclick="setLayout('grid')">Grid</button></div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Accent colour</div>
+                    <div class="flex gap-3" id="accRow"></div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Vibrate when swiping</div>
+                    <div class="seg"><button type="button" data-tog="haptic" data-val="1" onclick="setTog('haptic',1)">On</button><button type="button" data-tog="haptic" data-val="0" onclick="setTog('haptic',0)">Off</button></div>
                 </section>
                 <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Backup</div>
                     <div class="flex items-center justify-between gap-1"><div id="backupStatus" class="min-w-0 text-xs leading-tight text-slate-400"></div><div class="flex flex-none items-center"><button type="button" aria-label="Export backup" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 20h14"/></svg>Export</button><button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Import</button></div></div>
                     <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-1" id="autoBkTitle">Weekly auto-backup</div>
+                    <div class="text-xs text-slate-400 mb-2" id="autoBkNote"></div>
+                    <div class="seg"><button type="button" data-tog="autobk" data-val="1" onclick="setTog('autobk',1)">On</button><button type="button" data-tog="autobk" data-val="0" onclick="setTog('autobk',0)">Off</button></div>
+                </section>
+                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Reports</div>
+                    <div class="text-xs text-slate-400 mb-3">A PDF of every watch you own (sold watches left out) with cover photo, serial number, purchase price and value. Handy for insurance.</div>
+                    <button type="button" id="insBtn" onclick="makeInsuranceReport(this)" class="w-full h-11 rounded-full bg-indigo-600 font-medium text-[15px] active:scale-95 transition-all">Create insurance report (PDF)</button>
                 </section>
                 <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">About and updates</div>
@@ -459,6 +488,8 @@
             out.serviceLog = Array.isArray(w.serviceLog) ? w.serviceLog.filter(function(e) { return e && typeof e === 'object'; }).map(function(e) {
                 return { id: Number(e.id) || Date.now(), date: String(e.date || ''), note: String(e.note || ''), cost: String(e.cost || ''), next: String(e.next || '') };
             }) : [];
+            var seenW = {};
+            out.wears = Array.isArray(w.wears) ? w.wears.map(String).filter(function(d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || seenW[d]) return false; seenW[d] = 1; return true; }).sort() : [];
             out.images = Array.isArray(w.images) ? w.images.filter(function(u) { return typeof u === 'string' && /^(data:image\/|https?:\/\/)/i.test(u); }) : [];
             return out;
         }
@@ -578,7 +609,7 @@
         // Handle physical/browser back button on mobile to close modals instead of exiting app
         var modalHistoryPushed = false;
         function isOpen(id) { return !document.getElementById(id).classList.contains('hidden'); }
-        function anyModalOpen() { return ['settingsModal', 'detailModal', 'watchModal', 'shareModal', 'lightboxModal'].some(isOpen); }
+        function anyModalOpen() { return ['pickModal', 'settingsModal', 'detailModal', 'watchModal', 'shareModal', 'lightboxModal'].some(isOpen); }
         function pushModalState() {
             if (!modalHistoryPushed) { history.pushState({ modal: true }, ''); modalHistoryPushed = true; }
         }
@@ -591,6 +622,7 @@
             modalHistoryPushed = false;
             if (isOpen('lightboxModal')) closeLightbox();
             else if (isOpen('shareModal')) closeShareModal();
+            else if (isOpen('pickModal')) closePick();
             else if (isOpen('settingsModal')) closeSettings();
             else if (isOpen('detailModal')) closeDetailModal();
             else if (isOpen('watchModal')) closeModal();
@@ -926,6 +958,7 @@
             }
 
             renderDetailService(w);
+            renderDetailWear(w);
             var imgContainer = document.getElementById('detImagesContainer');
             if (w.images && w.images.length) {
                 currentDetailImages = w.images;
@@ -1447,7 +1480,8 @@
                 if (isOpen('uiDialog')) { document.getElementById('uiDialogCancel').click(); return; }
                 if (isOpen('lightboxModal')) closeLightbox();
                 else if (isOpen('shareModal')) closeShareModal();
-                else if (isOpen('settingsModal')) closeSettings();
+                else if (isOpen('pickModal')) closePick();
+            else if (isOpen('settingsModal')) closeSettings();
             else if (isOpen('detailModal')) closeDetailModal();
                 else if (isOpen('watchModal')) closeModal();
                 else if (reorderMode) { setReorder(false); }
@@ -1550,6 +1584,7 @@
             if (m) m.setAttribute('content', t === 'light' ? '#eef1f6' : '#1c1c21');
             var b = document.getElementById('themeBtn');
             if (b) b.innerHTML = t === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
+            if (typeof applyAccent === 'function') applyAccent();
             if (typeof renderSettingsToggles === 'function') renderSettingsToggles();
             if (IS_NATIVE) {
                 try {
@@ -1581,6 +1616,20 @@
             var themeNow = document.documentElement.classList.contains('light') ? 'light' : 'dark';
             document.querySelectorAll('#settingsModal [data-theme]').forEach(function(b) { b.classList.toggle('on', b.dataset.theme === themeNow); });
             document.querySelectorAll('#settingsModal [data-layout]').forEach(function(b) { b.classList.toggle('on', b.dataset.layout === layoutMode); });
+            document.querySelectorAll('#settingsModal [data-tog]').forEach(function(b) {
+                var cur = b.dataset.tog === 'haptic' ? hapticOn : autoBackupOn();
+                b.classList.toggle('on', (b.dataset.val === '1') === cur);
+            });
+            var row = document.getElementById('accRow');
+            if (row && typeof ACCENTS !== 'undefined' && ACCENTS) {
+                var cur2 = curAccent();
+                row.innerHTML = Object.keys(ACCENTS).map(function(k) {
+                    return '<button type="button" aria-label="' + ACCENTS[k].n + '" class="swatch' + (k === cur2 ? ' on' : '') + '" style="background:' + ACCENTS[k].d[0] + '" onclick="setAccent(\'' + k + '\')"></button>';
+                }).join('');
+            }
+            var nt = document.getElementById('autoBkNote'), tt = document.getElementById('autoBkTitle');
+            if (nt) nt.textContent = IS_NATIVE ? 'Saves your backup file to Documents/WatchVault by itself once a week.' : 'Shows a reminder to back up once a week.';
+            if (tt) tt.textContent = IS_NATIVE ? 'Weekly auto-backup' : 'Weekly backup reminder';
         }
         function openSettings() {
             renderSettingsToggles();
@@ -1624,12 +1673,13 @@
                     + ((st && !isSold && (st.overdue || st.soon)) ? '<span class="tag tag-warn">' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>' : '');
                 var price = carPrice(w);
                 return '<div class="car-card" data-i="' + i + '" onclick="carTap(' + i + ',' + w.id + ')">' +
-                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + soldOv +
+                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + '<div class="car-fade"></div>' + soldOv +
                         '<span style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px">' + (i + 1) + '/' + total + '</span></div>' +
                     '<div class="px-3.5 pt-2.5 pb-3 space-y-0.5">' +
                         '<div class="text-[19px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
                         '<div class="text-[15px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
                         '<div class="text-[13px] text-slate-400 truncate">' + (meta || '&nbsp;') + '</div>' +
+                        '<div class="text-[12px] text-slate-400 truncate">' + (isSold ? '&nbsp;' : esc(wearText(w))) + '</div>' +
                         '<div class="flex items-center justify-between gap-2 pt-1"><div class="flex flex-wrap gap-1.5">' + tags + '</div>' + (price ? '<div class="text-[17px] font-semibold text-white">' + esc(price) + '</div>' : '') + '</div>' +
                     '</div></div>';
             }).join('');
@@ -1675,9 +1725,7 @@
                 carouselIndex = best;
                 carSyncImages();
                 carDots();
-                if (moved) {
-                                        try { localStorage.setItem('wv_swiped', '1'); } catch (e) {}
-                }
+                if (moved) { tick(); try { localStorage.setItem('wv_swiped', '1'); } catch (e) {} }
             }
         }
         function carSyncImages() {
@@ -1710,6 +1758,278 @@
             carouselIndex = j;
             await saveVaultData();
             render();
+        }
+
+        // ----- accent colour -----
+        var ACCENTS = {
+            blue:   { n: 'Blue',   d: ['#a8c7fa', '#bcd4fb', '#062e6f', '168,199,250', '#a8c7fa', '#eaf0fe'], l: ['#2f6fd6', '#3b7be5', '#ffffff', '29,95,208', '#1d5fd0', '#1d4fb0'] },
+            gold:   { n: 'Gold',   d: ['#e6c068', '#f0d089', '#3a2a00', '230,192,104', '#e6c068', '#fbf0d2'], l: ['#b7791f', '#c98a2b', '#ffffff', '183,121,31', '#8a5a0a', '#7a4e08'] },
+            green:  { n: 'Green',  d: ['#8fd5a6', '#a8e0ba', '#0a3320', '143,213,166', '#8fd5a6', '#e1f6e8'], l: ['#2f8f55', '#3a9f63', '#ffffff', '31,122,69', '#1f7a45', '#1b6b3d'] },
+            rose:   { n: 'Rose',   d: ['#f2a3b8', '#f6bacb', '#4a0f23', '242,163,184', '#f2a3b8', '#fde6ed'], l: ['#c2416b', '#d0527a', '#ffffff', '168,50,90', '#a8325a', '#96294f'] },
+            violet: { n: 'Violet', d: ['#c9b2f5', '#d8c6f8', '#2a1260', '201,178,245', '#c9b2f5', '#f0e9fd'], l: ['#7c4dd6', '#8d60e0', '#ffffff', '106,59,196', '#6a3bc4', '#5a30aa'] }
+        };
+        function curAccent() { var k = 'blue'; try { k = localStorage.getItem('wv_accent') || 'blue'; } catch (e) {} return ACCENTS[k] ? k : 'blue'; }
+        function applyAccent() {
+            if (typeof ACCENTS === 'undefined' || !ACCENTS) return;
+            var a = ACCENTS[curAccent()], v = document.documentElement.classList.contains('light') ? a.l : a.d, st = document.documentElement.style;
+            st.setProperty('--acc', v[0]); st.setProperty('--acc-h', v[1]); st.setProperty('--acc-on', v[2]);
+            st.setProperty('--acc-rgb', v[3]); st.setProperty('--acc-t', v[4]); st.setProperty('--acc-chip', v[5]);
+        }
+        function setAccent(k) { try { localStorage.setItem('wv_accent', k); } catch (e) {} applyAccent(); renderSettingsToggles(); }
+        applyAccent();
+
+        // ----- vibrate on swipe / auto-backup switches -----
+        var hapticOn = (function() { try { return localStorage.getItem('wv_haptic') !== '0'; } catch (e) { return true; } })();
+        function tick() { if (!hapticOn) return; try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+        function autoBackupOn() { try { return localStorage.getItem('wv_autobackup') !== '0'; } catch (e) { return true; } }
+        function setTog(name, v) {
+            if (name === 'haptic') { hapticOn = !!v; try { localStorage.setItem('wv_haptic', v ? '1' : '0'); } catch (e) {} if (v) tick(); }
+            else { try { localStorage.setItem('wv_autobackup', v ? '1' : '0'); } catch (e) {} }
+            renderSettingsToggles();
+        }
+
+        // ----- wear log -----
+        function lastWorn(w) { return w.wears && w.wears.length ? w.wears[w.wears.length - 1] : ''; }
+        function daysSince(ds) {
+            var p = ds.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2]), n = new Date();
+            n = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+            return Math.round((n - d) / 86400000);
+        }
+        function agoText(ds) {
+            var d = daysSince(ds);
+            if (d <= 0) return 'today';
+            if (d === 1) return 'yesterday';
+            if (d < 14) return d + ' days ago';
+            if (d < 60) return Math.round(d / 7) + ' weeks ago';
+            if (d < 730) return Math.round(d / 30) + ' months ago';
+            return Math.round(d / 365) + ' years ago';
+        }
+        function wearText(w) {
+            var n = (w.wears || []).length;
+            return n ? 'Worn ' + agoText(lastWorn(w)) + ' \u00b7 ' + n + '\u00d7' : 'Not worn yet';
+        }
+        async function wearToday(id) {
+            var w = watches.find(function(x) { return x.id === Number(id); });
+            if (!w) return;
+            var t = todayStr();
+            w.wears = w.wears || [];
+            var i = w.wears.indexOf(t);
+            if (i >= 0) { w.wears.splice(i, 1); toast('Removed today\u2019s wear'); }
+            else { w.wears.push(t); w.wears.sort(); toast('Logged: wore the ' + shareName(w) + ' today'); }
+            await saveVaultData();
+            renderDetailWear(w);
+            render();
+        }
+        function renderDetailWear(w) {
+            var el = document.getElementById('detWearSection');
+            if (!el) return;
+            var n = (w.wears || []).length, done = n && lastWorn(w) === todayStr();
+            var recent = (w.wears || []).slice(-5).reverse().map(function(d) { return '<span class="tag">' + esc(d) + '</span>'; }).join('');
+            el.innerHTML = '<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Wear Log</h4>' +
+                '<div class="flex items-center justify-between gap-3 bg-slate-950 p-3 rounded-2xl border border-slate-800/80">' +
+                    '<div class="min-w-0"><div class="text-[15px] text-slate-100">' + (n ? 'Worn ' + n + (n === 1 ? ' time' : ' times') : 'Not worn yet') + '</div>' +
+                    '<div class="text-xs text-slate-400">' + (n ? 'Last worn ' + esc(agoText(lastWorn(w))) : 'Tap the button when you wear it') + '</div></div>' +
+                    '<button type="button" onclick="wearToday(' + w.id + ')" class="flex-none h-10 px-4 rounded-full text-sm font-medium whitespace-nowrap ' + (done ? 'border border-slate-700 text-slate-200' : 'bg-indigo-600') + '">' + (done ? 'Worn today \u2713 (undo)' : 'Wore it today') + '</button>' +
+                '</div>' + (recent ? '<div class="flex flex-wrap gap-1.5 mt-2">' + recent + '</div>' : '');
+        }
+
+        // ----- watch of the day -----
+        var pickCurrent = null;
+        function openPick() {
+            var c = watches.filter(function(w) { return watchStatus(w) === 'collection'; });
+            if (!c.length) c = watches.filter(function(w) { return watchStatus(w) !== 'sold'; });
+            if (!c.length) { toast('Add a watch first.'); return; }
+            c = c.slice().sort(function() { return Math.random() - 0.5; }).sort(function(a, b) { var x = lastWorn(a), y = lastWorn(b); return x < y ? -1 : x > y ? 1 : 0; });
+            var pool = c.filter(function(w) { return w !== pickCurrent; });
+            if (!pool.length) pool = c;
+            pool = pool.slice(0, Math.max(3, Math.ceil(pool.length / 4)));
+            var w = pool[Math.floor(Math.random() * pool.length)];
+            pickCurrent = w;
+            var src = (w.images && w.images.length) ? w.images[0] : '';
+            document.getElementById('pickBody').innerHTML =
+                '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + (src ? '<img src="' + esc(src) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No photo</div>') + '<div class="car-fade"></div></div>' +
+                '<div class="px-5 pt-2 pb-5"><div class="text-xs font-bold uppercase tracking-wider text-slate-400">Today\u2019s pick</div>' +
+                '<div class="text-[22px] font-medium text-white truncate mt-1">' + esc(w.brand || '') + '</div>' +
+                '<div class="text-[16px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
+                '<div class="text-sm text-slate-400 mt-1">' + esc(wearText(w)) + '</div>' +
+                '<div class="flex gap-2 mt-4"><button type="button" onclick="pickWear()" class="flex-1 h-11 rounded-full bg-indigo-600 font-medium text-[15px]">Wear this today</button>' +
+                '<button type="button" onclick="openPick()" class="h-11 px-4 rounded-full border border-slate-700 text-slate-200 text-[15px] font-medium">Another</button></div>' +
+                '<div class="flex justify-between mt-3"><button type="button" onclick="pickDetails()" class="text-indigo-400 text-sm font-medium py-1">View details</button><button type="button" onclick="closePick()" class="text-slate-400 text-sm font-medium py-1">Close</button></div></div>';
+            var m = document.getElementById('pickModal');
+            if (m.classList.contains('hidden')) { pushModalState(); m.classList.remove('hidden'); }
+        }
+        function closePick() {
+            var m = document.getElementById('pickModal');
+            if (m.classList.contains('hidden')) return;
+            m.classList.add('hidden');
+            schedulePopModalState();
+        }
+        function pickWear() { var id = pickCurrent && pickCurrent.id; closePick(); if (id) { var w = watches.find(function(x) { return x.id === id; }); if (w && lastWorn(w) !== todayStr()) wearToday(id); else toast('Already logged for today.'); } }
+        function pickDetails() { var id = pickCurrent && pickCurrent.id; closePick(); if (id) openDetailModal(id); }
+
+        // ----- grid view -----
+        function renderGridHtml(items) {
+            return items.map(function(w) {
+                var hasImg = !!(w.images && w.images.length);
+                var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
+                var status = watchStatus(w);
+                var src = hasImg ? (w.thumb || w.images[0]) : '';
+                var photo = src ? '<img src="' + esc(src) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-xs">No photo</div>';
+                var soldOv = isSold ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="text-red-400 font-extrabold text-xl tracking-widest -rotate-12 bg-black/60 px-2 py-0.5 rounded-md">SOLD</span></div>' : '';
+                var label = isSold ? 'Sold' : status === 'forsale' ? 'For sale' : 'Collection';
+                var price = carPrice(w);
+                return '<div class="gcard" onclick="openDetailModal(' + w.id + ')">' +
+                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + '<div class="car-fade"></div>' + soldOv + '</div>' +
+                    '<div class="px-3 pt-1.5 pb-3 space-y-0.5"><div class="text-[16px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
+                    '<div class="text-[13px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
+                    '<div class="flex items-center justify-between gap-1 pt-1"><span class="tag" style="padding:2px 8px;font-size:11px">' + label + '</span>' + (price ? '<span class="text-[13px] font-semibold text-white">' + esc(price) + '</span>' : '') + '</div></div></div>';
+            }).join('');
+        }
+
+        // ----- weekly auto-backup -----
+        async function autoBackupCheck() {
+            if (!autoBackupOn() || !watches.length) return;
+            var t = getLastBackup();
+            if (t && Date.now() - t < 7 * 86400000) return;
+            if (IS_NATIVE) {
+                try {
+                    var bf = getBackupPlugin();
+                    if (bf && bf.saveToDocuments) {
+                        var json = JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2);
+                        var d = await bf.saveToDocuments({ data: json, fileName: 'watch-vault-backup.json' });
+                        if (d && d.saved) { setLastBackup(); renderBackupStatus(); toast('Weekly backup saved to ' + (d.path || 'Documents/WatchVault')); return; }
+                    }
+                } catch (e) { console.error(e); }
+            }
+            toast('Time for your weekly backup', 'Back up now', function() { exportBackup(); });
+        }
+        document.addEventListener('DOMContentLoaded', function() { setTimeout(autoBackupCheck, 4000); });
+
+        // ----- insurance report (multi-page PDF) -----
+        function buildPdfFromJpegs(pages) {
+            var enc = new TextEncoder(), parts = [], offs = [], len = 0, N = pages.length;
+            function push(v) { var b = typeof v === 'string' ? enc.encode(v) : v; parts.push(b); len += b.length; }
+            function obj(n, body) { offs[n] = len; push(n + ' 0 obj\n' + body + '\nendobj\n'); }
+            push('%PDF-1.4\n');
+            obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+            var kids = [];
+            for (var i = 0; i < N; i++) kids.push((3 + i * 3) + ' 0 R');
+            obj(2, '<< /Type /Pages /Kids [' + kids.join(' ') + '] /Count ' + N + ' >>');
+            pages.forEach(function(p, i) {
+                var pn = 3 + i * 3, im = pn + 1, ct = pn + 2;
+                obj(pn, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /XObject << /Im0 ' + im + ' 0 R >> >> /Contents ' + ct + ' 0 R >>');
+                offs[im] = len;
+                push(im + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h + ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.jpeg.length + ' >>\nstream\n');
+                push(p.jpeg);
+                push('\nendstream\nendobj\n');
+                var content = 'q 612 0 0 792 0 0 cm /Im0 Do Q';
+                obj(ct, '<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+            });
+            var size = 3 + N * 3, xref = len, x = 'xref\n0 ' + size + '\n0000000000 65535 f \n';
+            for (var k = 1; k < size; k++) x += String(offs[k]).padStart(10, '0') + ' 00000 n \n';
+            push(x + 'trailer\n<< /Size ' + size + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF');
+            var out = new Uint8Array(len), p0 = 0;
+            parts.forEach(function(b) { out.set(b, p0); p0 += b.length; });
+            return out;
+        }
+        function money0(v) { var n = Number(v); return isFinite(n) && String(v).trim() !== '' ? '$' + n.toLocaleString() : ''; }
+        async function makeInsuranceReport(btn) {
+            if (shareBusy) return;
+            var items = watches.filter(function(w) { return watchStatus(w) !== 'sold'; });
+            if (!items.length) { toast('No watches to include.'); return; }
+            shareBusy = true;
+            var label = btn.textContent;
+            btn.disabled = true; btn.classList.add('opacity-60');
+            try {
+                var S = 2.5, PW = 612 * S, PH = 792 * S, M = 90, ENT = 330, HEAD1 = 330, HEADN = 130, FOOT = 80;
+                var cap1 = Math.floor((PH - HEAD1 - FOOT) / ENT), capN = Math.floor((PH - HEADN - FOOT) / ENT);
+                var total = items.length <= cap1 ? 1 : 1 + Math.ceil((items.length - cap1) / capN);
+                var totalVal = 0, totalCost = 0;
+                items.forEach(function(w) { totalVal += Number(w.currentValue) || 0; totalCost += Number(w.purchasePrice) || 0; });
+                var dateStr = new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+                var pages = [], cv, x, pageNo = 0, y = 0, onPage = 0, FONT = 'Inter, Arial, sans-serif';
+                async function endPage() {
+                    x.fillStyle = '#888'; x.font = '26px ' + FONT; x.textAlign = 'center';
+                    x.fillText('Page ' + pageNo + ' of ' + total, PW / 2, PH - 40);
+                    x.textAlign = 'left';
+                    var blob = await new Promise(function(r) { cv.toBlob(r, 'image/jpeg', 0.82); });
+                    pages.push({ jpeg: new Uint8Array(await blob.arrayBuffer()), w: PW, h: PH });
+                }
+                function startPage() {
+                    pageNo++; onPage = 0;
+                    cv = document.createElement('canvas'); cv.width = PW; cv.height = PH;
+                    x = cv.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, PW, PH); x.textBaseline = 'alphabetic';
+                    if (pageNo === 1) {
+                        x.fillStyle = '#111'; x.font = '600 66px ' + FONT; x.fillText('Watch Collection Report', M, 150);
+                        x.fillStyle = '#666'; x.font = '30px ' + FONT; x.fillText(dateStr, M, 200);
+                        x.fillStyle = '#f4f5f8'; x.fillRect(M, 235, PW - 2 * M, 70);
+                        x.fillStyle = '#111'; x.font = '600 30px ' + FONT;
+                        x.fillText(items.length + (items.length === 1 ? ' watch' : ' watches') + '   \u00b7   Total value ' + (money0(totalVal) || '$0') + (totalCost ? '   \u00b7   Paid ' + money0(totalCost) : ''), M + 24, 280);
+                        y = HEAD1;
+                    } else {
+                        x.fillStyle = '#666'; x.font = '28px ' + FONT; x.fillText('Watch Collection Report  \u00b7  ' + dateStr, M, 95);
+                        x.fillStyle = '#ddd'; x.fillRect(M, 115, PW - 2 * M, 2);
+                        y = HEADN;
+                    }
+                }
+                startPage();
+                for (var i = 0; i < items.length; i++) {
+                    var w = items[i], cap = pageNo === 1 ? cap1 : capN;
+                    if (onPage >= cap) { await endPage(); startPage(); }
+                    btn.textContent = 'Building report\u2026 ' + (i + 1) + '/' + items.length;
+                    await new Promise(function(r) { setTimeout(r, 0); });
+                    x.fillStyle = '#e5e7ec'; x.fillRect(M, y, PW - 2 * M, 2);
+                    var px = M, py = y + 25, ps = 270;
+                    var im = null, src = (w.images && w.images.length) ? w.images[0] : (w.thumb || '');
+                    if (src) im = await loadImg(src);
+                    if (im) {
+                        var sw = im.width, sh = im.height, sm = Math.min(sw, sh);
+                        x.drawImage(im, (sw - sm) / 2, (sh - sm) / 2, sm, sm, px, py, ps, ps);
+                        im.src = '';
+                    } else {
+                        x.fillStyle = '#eceef3'; x.fillRect(px, py, ps, ps);
+                        x.fillStyle = '#999'; x.font = '26px ' + FONT; x.textAlign = 'center'; x.fillText('No photo', px + ps / 2, py + ps / 2 + 9); x.textAlign = 'left';
+                    }
+                    var tx = M + ps + 36, tw = PW - M - tx;
+                    x.fillStyle = '#111'; x.font = '600 38px ' + FONT;
+                    var nm = ((w.brand || '') + ' ' + (w.model || '')).trim() || 'Watch';
+                    var nl = wrapLines(x, nm, tw).slice(0, 2), ty = py + 40;
+                    nl.forEach(function(l) { x.fillText(l, tx, ty); ty += 44; });
+                    ty += 6;
+                    var rows = [
+                        ['Reference', w.refNumber], ['Serial no.', w.serialNumber], ['Year', w.dateOfManufacture],
+                        ['Movement', w.movementType], ['Case', [w.caseSize, w.caseMaterial].filter(Boolean).join(', ')],
+                        ['Purchased', [w.purchaseDate, money0(w.purchasePrice)].filter(Boolean).join('  \u00b7  ')]
+                    ].filter(function(r) { return r[1]; });
+                    x.font = '27px ' + FONT;
+                    rows.slice(0, nl.length > 1 ? 5 : 6).forEach(function(r) {
+                        x.fillStyle = '#888'; x.fillText(r[0], tx, ty);
+                        x.fillStyle = '#222';
+                        var v = String(r[1]); while (v.length > 3 && x.measureText(v).width > tw - 170) v = v.slice(0, -2);
+                        x.fillText(v, tx + 170, ty); ty += 34;
+                    });
+                    var val = money0(w.currentValue);
+                    if (val) {
+                        x.textAlign = 'right'; x.fillStyle = '#111'; x.font = '600 34px ' + FONT;
+                        x.fillText('Value ' + val, PW - M, py + ps - 4); x.textAlign = 'left';
+                    }
+                    y += ENT; onPage++;
+                }
+                await endPage();
+                var pdf = buildPdfFromJpegs(pages);
+                var fname = 'Watch-Vault-Insurance-Report-' + todayStr() + '.pdf';
+                if (IS_NATIVE) {
+                    var r = await NP('Filesystem').writeFile({ path: fname, data: await fileToB64(new Blob([pdf], { type: 'application/pdf' })), directory: 'CACHE' });
+                    await NP('Share').share({ title: 'Watch collection report', files: [r.uri], dialogTitle: 'Save or share the report' });
+                } else {
+                    var url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+                    var a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+                    setTimeout(function() { URL.revokeObjectURL(url); }, 2000);
+                    toast('Report saved');
+                }
+            } catch (e) { if (!isCancel(e)) { console.error(e); toast('Could not create the report: ' + ((e && e.message) || e)); } }
+            btn.textContent = label; btn.disabled = false; btn.classList.remove('opacity-60');
+            shareBusy = false;
         }
 
         var backupPlugin = null;
@@ -2150,7 +2470,7 @@
             }
             if (bar) {
                 bar.classList.toggle('hidden', !on);
-                if (on) bar.innerHTML = '<span>' + (layoutMode === 'carousel' ? 'Reorder mode: use the buttons above the watches to move it.' : 'Reorder mode: press and drag \u2630 to move a watch.') + '</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
+                if (on) bar.innerHTML = '<span>' + (layoutMode === 'carousel' ? 'Reorder mode: use the buttons above the watches to move it.' : layoutMode === 'grid' ? 'Reorder mode: switch to Carousel or List view to move watches.' : 'Reorder mode: press and drag \u2630 to move a watch.') + '</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
             }
         }
         function onSearch(v) { searchQuery = v; render(); }
@@ -2228,6 +2548,7 @@
             var carBox = document.getElementById('carouselBox');
             var useCar = layoutMode === 'carousel' && !!carBox;
             list.classList.toggle('hidden', useCar);
+            list.classList.toggle('gridv', layoutMode === 'grid');
             if (carBox) carBox.classList.toggle('hidden', !useCar);
             var q = searchQuery.trim().toLowerCase();
             var filtered = watches.filter(function(w) {
@@ -2237,11 +2558,11 @@
             if (sortMode !== 'custom') filtered = sortWatches(filtered);
 
             if (!filtered.length) {
-                (useCar ? carBox : list).innerHTML = '<div class="text-center py-12 text-slate-400 text-sm font-medium bg-slate-900 border border-slate-800 rounded-2xl">' + (q ? 'No watches match "' + esc(searchQuery.trim()) + '".' : 'No watches match these filters.') + '</div>';
+                (useCar ? carBox : list).innerHTML = '<div style="grid-column:1/-1" class="text-center py-12 text-slate-400 text-sm font-medium bg-slate-900 border border-slate-800 rounded-2xl">' + (q ? 'No watches match "' + esc(searchQuery.trim()) + '".' : 'No watches match these filters.') + '</div>';
                 return;
             }
 
-            if (useCar) { renderCarousel(filtered); } else list.innerHTML = filtered.map(function(w) {
+            if (useCar) { renderCarousel(filtered); } else if (layoutMode === 'grid') { list.innerHTML = renderGridHtml(filtered); } else list.innerHTML = filtered.map(function(w) {
                 var hasImg = !!(w.images && w.images.length);
                 var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
                 var status = watchStatus(w), st = serviceStatus(w);
@@ -2260,6 +2581,7 @@
                         '<div class="text-[19px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
                         '<div class="text-[16px] text-slate-100 line-clamp-2">' + esc(w.model || '') + '</div>' +
                         '<div class="text-[14px] text-slate-400 truncate">' + meta + '</div>' +
+                        (isSold ? '' : '<div class="text-[13px] text-slate-400 truncate">' + esc(wearText(w)) + '</div>') +
                         '<div class="flex flex-wrap items-center gap-1.5 pt-1">' + line + '</div>' +
                     '</div>' + handle + '</div>';
             }).join('');
