@@ -390,8 +390,8 @@
                     <div class="seg"><button type="button" data-layout="carousel" onclick="setLayout('carousel')">Carousel</button><button type="button" data-layout="list" onclick="setLayout('list')">List</button><button type="button" data-layout="grid" onclick="setLayout('grid')">Grid</button></div>
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Accent colour</div>
                     <div class="flex gap-3" id="accRow"></div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Vibrate when swiping</div>
-                    <div class="seg"><button type="button" data-tog="haptic" data-val="1" onclick="setTog('haptic',1)">On</button><button type="button" data-tog="haptic" data-val="0" onclick="setTog('haptic',0)">Off</button></div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Vibration when swiping</div>
+                    <div class="seg"><button type="button" data-hl="0" onclick="setHaptic(0)">Off</button><button type="button" data-hl="1" onclick="setHaptic(1)">Light</button><button type="button" data-hl="2" onclick="setHaptic(2)">Medium</button><button type="button" data-hl="3" onclick="setHaptic(3)">Strong</button></div>
                 </section>
                 <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Backup</div>
@@ -1616,8 +1616,9 @@
             var themeNow = document.documentElement.classList.contains('light') ? 'light' : 'dark';
             document.querySelectorAll('#settingsModal [data-theme]').forEach(function(b) { b.classList.toggle('on', b.dataset.theme === themeNow); });
             document.querySelectorAll('#settingsModal [data-layout]').forEach(function(b) { b.classList.toggle('on', b.dataset.layout === layoutMode); });
+            document.querySelectorAll('#settingsModal [data-hl]').forEach(function(b) { b.classList.toggle('on', Number(b.dataset.hl) === hapticLevel); });
             document.querySelectorAll('#settingsModal [data-tog]').forEach(function(b) {
-                var cur = b.dataset.tog === 'haptic' ? hapticOn : autoBackupOn();
+                var cur = autoBackupOn();
                 b.classList.toggle('on', (b.dataset.val === '1') === cur);
             });
             var row = document.getElementById('accRow');
@@ -1784,22 +1785,28 @@
         applyAccent();
 
         // ----- vibrate on swipe / auto-backup switches -----
-        var hapticOn = (function() { try { return localStorage.getItem('wv_haptic') !== '0'; } catch (e) { return true; } })();
+        var hapticLevel = (function() { try { var v = localStorage.getItem('wv_haptic_lvl'); if (v !== null) return Math.max(0, Math.min(3, Number(v) || 0)); return localStorage.getItem('wv_haptic') === '0' ? 0 : 2; } catch (e) { return 2; } })();
+        var hapticOn = hapticLevel > 0;
         var hapticPlugin = null;
         function tick() {
             if (!hapticOn) return;
             if (IS_NATIVE) {
                 try {
                     if (!hapticPlugin) { try { hapticPlugin = window.Capacitor.registerPlugin('Haptic'); } catch (e) { hapticPlugin = NP('Haptic'); } }
-                    if (hapticPlugin && hapticPlugin.tick) { var pr = hapticPlugin.tick(); if (pr && pr.catch) pr.catch(function() { try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {} }); return; }
+                    if (hapticPlugin && hapticPlugin.tick) { var pr = hapticPlugin.tick({ level: hapticLevel }); if (pr && pr.catch) pr.catch(function() { try { if (navigator.vibrate) navigator.vibrate(25); } catch (e) {} }); return; }
                 } catch (e) {}
             }
-            try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+            try { if (navigator.vibrate) navigator.vibrate(hapticLevel >= 3 ? 40 : hapticLevel === 2 ? 25 : 12); } catch (e) {}
         }
         function autoBackupOn() { try { return localStorage.getItem('wv_autobackup') !== '0'; } catch (e) { return true; } }
+        function setHaptic(n) {
+            hapticLevel = n; hapticOn = n > 0;
+            try { localStorage.setItem('wv_haptic_lvl', String(n)); } catch (e) {}
+            renderSettingsToggles();
+            if (n > 0) tick();
+        }
         function setTog(name, v) {
-            if (name === 'haptic') { hapticOn = !!v; try { localStorage.setItem('wv_haptic', v ? '1' : '0'); } catch (e) {} if (v) tick(); }
-            else { try { localStorage.setItem('wv_autobackup', v ? '1' : '0'); } catch (e) {} }
+            { try { localStorage.setItem('wv_autobackup', v ? '1' : '0'); } catch (e) {} }
             renderSettingsToggles();
         }
 

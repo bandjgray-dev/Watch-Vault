@@ -325,16 +325,17 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class HapticPlugin extends Plugin {
 
     @SuppressWarnings("deprecation")
-    private void fallbackVibrate() {
+    private void fallbackVibrate(int level) {
         try {
             Vibrator v = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null && v.hasVibrator()) {
                 if (Build.VERSION.SDK_INT >= 29) {
-                    v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK));
+                    int fx = level >= 3 ? VibrationEffect.EFFECT_HEAVY_CLICK : (level == 2 ? VibrationEffect.EFFECT_CLICK : VibrationEffect.EFFECT_TICK);
+                    v.vibrate(VibrationEffect.createPredefined(fx));
                 } else if (Build.VERSION.SDK_INT >= 26) {
-                    v.vibrate(VibrationEffect.createOneShot(20, 120));
+                    v.vibrate(VibrationEffect.createOneShot(level >= 3 ? 40 : (level == 2 ? 28 : 18), level >= 3 ? 255 : (level == 2 ? 200 : 120)));
                 } else {
-                    v.vibrate(20);
+                    v.vibrate(level >= 3 ? 40 : (level == 2 ? 28 : 18));
                 }
             }
         } catch (Exception e) {
@@ -344,6 +345,7 @@ public class HapticPlugin extends Plugin {
 
     @PluginMethod
     public void tick(final PluginCall call) {
+        final int level = call.getInt("level", 2);
         try {
             final View view = getBridge().getWebView();
             getActivity().runOnUiThread(new Runnable() {
@@ -352,15 +354,16 @@ public class HapticPlugin extends Plugin {
                     boolean ok = false;
                     try {
                         // the same "tick" Android uses for scrolling pickers; works while a finger is on the screen
-                        ok = view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                        int kind = level >= 3 ? HapticFeedbackConstants.LONG_PRESS : (level == 2 ? HapticFeedbackConstants.VIRTUAL_KEY : HapticFeedbackConstants.CLOCK_TICK);
+                        ok = view.performHapticFeedback(kind, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
                     } catch (Exception e) {
                         ok = false;
                     }
-                    if (!ok) fallbackVibrate();
+                    if (!ok) fallbackVibrate(level);
                 }
             });
         } catch (Exception e) {
-            fallbackVibrate();
+            fallbackVibrate(level);
         }
         call.resolve();
     }
