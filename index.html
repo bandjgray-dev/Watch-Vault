@@ -2505,7 +2505,7 @@
             }
             if (bar) {
                 bar.classList.toggle('hidden', !on);
-                if (on) bar.innerHTML = '<span>' + (layoutMode === 'carousel' ? 'Reorder mode: use the buttons above the watches to move it.' : layoutMode === 'grid' ? 'Reorder mode: switch to Carousel or List view to move watches.' : 'Reorder mode: press and drag \u2630 to move a watch.') + '</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
+                if (on) bar.innerHTML = '<span>' + (layoutMode === 'carousel' ? 'Swipe to pick a watch, then use the buttons to move it.' : layoutMode === 'grid' ? 'Reorder mode: switch to Carousel or List view to move watches.' : 'Reorder mode: press and drag \u2630 to move a watch.') + '</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
             }
         }
         function onSearch(v) { searchQuery = v; render(); }
