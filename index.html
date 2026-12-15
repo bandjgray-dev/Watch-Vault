@@ -46,6 +46,14 @@
         .tag-sale { background: rgba(168,199,250,.18); color: #a8c7fa; }
         .tag-sold { background: rgba(255,123,123,.16); color: #ff8a8a; }
         .tag-warn { background: rgba(245,176,76,.16); color: #f5b04c; }
+        .car-card { flex: none; width: min(64vw, 280px); scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); transform-origin: center; transition: transform .12s linear, opacity .12s linear; cursor: pointer; }
+        html.light .car-card { background: #ffffff; border-color: rgba(15,23,42,.10); box-shadow: 0 2px 10px rgba(15,23,42,.10); }
+        .seg { display: flex; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
+        .seg button { flex: 1; padding: 11px 12px; font-size: 14px; font-weight: 500; color: #c9cfdd; }
+        .seg button.on { background: rgba(168,199,250,.2); color: #eaf0fe; }
+        html.light .seg { border-color: rgba(15,23,42,.2); }
+        html.light .seg button { color: #475569; }
+        html.light .seg button.on { background: rgba(29,95,208,.14); color: #1d4fb0; }
         #lbPrev, #lbNext, #lbCount { transition: opacity .5s; }
         html { padding-top: var(--safe-area-inset-top, 0px); padding-bottom: var(--safe-area-inset-bottom, 0px); }
         #detailModal { padding-top: var(--safe-area-inset-top, 0px); }
@@ -98,10 +106,7 @@
 
         <!-- Top Header & Actions -->
         <header class="flex items-center justify-between gap-3">
-            <div class="min-w-0">
-                <h1 class="text-[26px] font-medium text-white leading-tight">Watch Vault</h1>
-                <div class="text-sm text-slate-400 leading-tight">Collection value: <span id="headerCollectionVal" class="text-white font-semibold">$0</span></div>
-            </div>
+            <h1 class="text-[26px] font-medium text-white leading-tight min-w-0">Watch Vault</h1>
             <button type="button" onclick="openModal()" class="h-11 px-4 flex-none whitespace-nowrap bg-indigo-600 hover:bg-indigo-500 font-medium text-[15px] rounded-full flex items-center gap-1.5 active:scale-95 transition-all"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add watch</button>
         </header>
 
@@ -111,7 +116,7 @@
             <div class="flex flex-none items-center">
                 <button type="button" aria-label="Export backup" onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M5 20h14"/></svg>Export</button>
                 <button type="button" aria-label="Import backup" onclick="document.getElementById('importFile').click()" class="inline-flex items-center gap-1.5 px-2.5 py-2 text-[13px] font-medium text-indigo-400 rounded-full active:bg-slate-900"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>Import</button>
-                <button type="button" id="themeBtn" aria-label="Switch between dark and light theme" onclick="toggleTheme()" class="w-10 h-10 flex items-center justify-center text-slate-300 rounded-full active:bg-slate-900"></button>
+                <button type="button" id="settingsBtn" aria-label="Settings" onclick="openSettings()" class="relative w-10 h-10 flex items-center justify-center text-slate-300 rounded-full active:bg-slate-900"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg><span id="settingsDot" class="hidden absolute top-2 right-2 w-2.5 h-2.5 rounded-full bg-indigo-400"></span></button>
             </div>
             <input type="file" id="importFile" accept=".json" class="hidden" onchange="importBackup(event)">
         </div>
@@ -150,8 +155,8 @@
 
         <!-- Watch Cards Container -->
         <div id="reorderBar" class="hidden flex items-center justify-between gap-3 text-xs text-slate-300 bg-slate-900 border border-indigo-400 rounded-xl px-3 py-2"></div>
+        <div id="carouselBox" class="hidden"></div>
         <div id="watchList"></div>
-        <div id="appFooter" class="text-center text-xs text-slate-400 pt-2 pb-8"></div>
     </div>
     <!-- Add / Edit Watch Modal -->
     <div id="watchModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 items-center justify-center p-4 overflow-y-auto">
@@ -358,6 +363,33 @@
         </div>
     </div>
 
+    <!-- Settings -->
+    <div id="settingsModal" class="hidden fixed inset-0 bg-slate-950 z-50 overflow-y-auto">
+        <div class="max-w-md mx-auto min-h-full pb-10">
+            <div class="sticky top-0 z-10 bg-slate-950 border-b border-slate-800 flex items-center gap-1 px-2 py-2">
+                <button type="button" aria-label="Back" onclick="closeSettings()" class="w-11 h-11 flex items-center justify-center text-slate-100"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <h3 class="text-lg font-semibold text-white">Settings</h3>
+            </div>
+            <div class="px-4 pt-4 space-y-4">
+                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Collection value</div>
+                    <div id="headerCollectionVal" class="text-3xl font-semibold text-white mt-1">$0</div>
+                    <div class="text-xs text-slate-400 mt-1">Sold watches are not counted.</div>
+                </section>
+                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Theme</div>
+                    <div class="seg"><button type="button" data-theme="dark" onclick="setTheme('dark')">Dark</button><button type="button" data-theme="light" onclick="setTheme('light')">Light</button></div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Watch view</div>
+                    <div class="seg"><button type="button" data-layout="carousel" onclick="setLayout('carousel')">Carousel</button><button type="button" data-layout="list" onclick="setLayout('list')">Vertical list</button></div>
+                </section>
+                <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">About and updates</div>
+                    <div id="appFooter" class="text-center text-sm text-slate-400"></div>
+                </section>
+            </div>
+        </div>
+    </div>
+
     <!-- Lightbox Modal (swipe / pinch) -->
     <div id="lightboxModal" class="hidden fixed inset-0 bg-black/95 z-[100] items-center justify-center overflow-hidden" style="touch-action:none">
         <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 bg-slate-800 text-white w-11 h-11 rounded-full font-bold text-xl flex items-center justify-center shadow-lg z-10">&times;</button>
@@ -551,7 +583,7 @@
         // Handle physical/browser back button on mobile to close modals instead of exiting app
         var modalHistoryPushed = false;
         function isOpen(id) { return !document.getElementById(id).classList.contains('hidden'); }
-        function anyModalOpen() { return ['detailModal', 'watchModal', 'shareModal', 'lightboxModal'].some(isOpen); }
+        function anyModalOpen() { return ['settingsModal', 'detailModal', 'watchModal', 'shareModal', 'lightboxModal'].some(isOpen); }
         function pushModalState() {
             if (!modalHistoryPushed) { history.pushState({ modal: true }, ''); modalHistoryPushed = true; }
         }
@@ -564,6 +596,7 @@
             modalHistoryPushed = false;
             if (isOpen('lightboxModal')) closeLightbox();
             else if (isOpen('shareModal')) closeShareModal();
+            else if (isOpen('settingsModal')) closeSettings();
             else if (isOpen('detailModal')) closeDetailModal();
             else if (isOpen('watchModal')) closeModal();
             if (anyModalOpen()) pushModalState();
@@ -1419,7 +1452,8 @@
                 if (isOpen('uiDialog')) { document.getElementById('uiDialogCancel').click(); return; }
                 if (isOpen('lightboxModal')) closeLightbox();
                 else if (isOpen('shareModal')) closeShareModal();
-                else if (isOpen('detailModal')) closeDetailModal();
+                else if (isOpen('settingsModal')) closeSettings();
+            else if (isOpen('detailModal')) closeDetailModal();
                 else if (isOpen('watchModal')) closeModal();
                 else if (reorderMode) { setReorder(false); }
                 else if (searchQuery || statusFilter !== 'all' || activeCategoryFilter !== 'All') {
@@ -1458,6 +1492,8 @@
             else if (updateStatus === 'latest') action = '<div class="px-3 py-2 text-xs font-semibold text-emerald-400">\u2713 You have the latest version</div>';
             else if (updateStatus && updateStatus.indexOf('error:') === 0) action = '<div class="px-3 py-2 text-xs text-red-400">' + esc(updateStatus.slice(6)) + '</div>';
             else action = '<button type="button" onclick="checkForUpdate(true)" class="px-3 py-2 text-indigo-400 text-xs font-semibold underline">Check for updates</button>';
+            var dot = document.getElementById('settingsDot');
+            if (dot) dot.classList.toggle('hidden', !updateInfo);
             el.innerHTML = '<div>' + (appVersion ? 'Version ' + esc(appVersion.versionName) : 'Watch Vault') + '</div>' + action;
         }
         async function checkForUpdate(manual) {
@@ -1519,6 +1555,7 @@
             if (m) m.setAttribute('content', t === 'light' ? '#eef1f6' : '#1c1c21');
             var b = document.getElementById('themeBtn');
             if (b) b.innerHTML = t === 'light' ? THEME_ICON_MOON : THEME_ICON_SUN;
+            if (typeof renderSettingsToggles === 'function') renderSettingsToggles();
             if (IS_NATIVE) {
                 try {
                     if (!systemBarsPlugin) systemBarsPlugin = getNativePlugin('SystemBars');
@@ -1532,6 +1569,157 @@
             applyTheme(t);
         }
         applyTheme(document.documentElement.classList.contains('light') ? 'light' : 'dark');
+
+        // ----- settings screen -----
+        var layoutMode = (function() { try { return localStorage.getItem('wv_layout') || 'carousel'; } catch (e) { return 'carousel'; } })();
+        function setTheme(t) {
+            try { localStorage.setItem('wv_theme', t); } catch (e) {}
+            applyTheme(t);
+        }
+        function setLayout(m) {
+            layoutMode = m;
+            try { localStorage.setItem('wv_layout', m); } catch (e) {}
+            renderSettingsToggles();
+            render();
+        }
+        function renderSettingsToggles() {
+            var themeNow = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+            document.querySelectorAll('#settingsModal [data-theme]').forEach(function(b) { b.classList.toggle('on', b.dataset.theme === themeNow); });
+            document.querySelectorAll('#settingsModal [data-layout]').forEach(function(b) { b.classList.toggle('on', b.dataset.layout === layoutMode); });
+        }
+        function openSettings() {
+            renderSettingsToggles();
+            if (IS_NATIVE) renderAppFooter();
+            else { var f = document.getElementById('appFooter'); if (f) f.innerHTML = '<div>Web version</div><div class="text-xs mt-1">It updates itself when you reload the page.</div>'; }
+            pushModalState();
+            document.getElementById('settingsModal').classList.remove('hidden');
+        }
+        function closeSettings() {
+            document.getElementById('settingsModal').classList.add('hidden');
+            schedulePopModalState();
+        }
+
+        // ----- carousel view -----
+        var carouselIndex = 0, carouselItems = [], carRaf = 0;
+        var CAR_L = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+        var CAR_R = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+        function carPrice(w) {
+            var sold = String(w.salePrice == null ? '' : w.salePrice).trim();
+            if (sold !== '') return shareMoney(sold);
+            var ask = String(w.askingPrice == null ? '' : w.askingPrice).trim();
+            return ask !== '' ? shareMoney(ask) : '';
+        }
+        function renderCarousel(items) {
+            var box = document.getElementById('carouselBox');
+            if (!box) return;
+            carouselItems = items;
+            var total = items.length;
+            if (carouselIndex > total - 1) carouselIndex = total - 1;
+            if (carouselIndex < 0) carouselIndex = 0;
+            var canMove = reorderMode && sortMode === 'custom' && !searchQuery.trim();
+            var cards = items.map(function(w, i) {
+                var hasImg = !!(w.images && w.images.length);
+                var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
+                var status = watchStatus(w), st = serviceStatus(w);
+                var src = Math.abs(i - carouselIndex) <= 1 ? (hasImg ? w.images[0] : '') : (w.thumb || (hasImg ? w.images[0] : ''));
+                var photo = src ? '<img data-i="' + i + '" src="' + esc(src) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No photo</div>';
+                var soldOv = isSold ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="text-red-400 font-extrabold text-2xl tracking-widest -rotate-12 bg-black/60 px-2 py-0.5 rounded-md">SOLD</span></div>' : '';
+                var meta = [w.refNumber ? 'Ref ' + w.refNumber : '', w.dateOfManufacture || ''].filter(Boolean).map(esc).join(' &middot; ');
+                var tags = (isSold ? '<span class="tag tag-sold">Sold</span>' : status === 'forsale' ? '<span class="tag tag-sale">For sale</span>' : '<span class="tag">Collection</span>')
+                    + ((st && !isSold && (st.overdue || st.soon)) ? '<span class="tag tag-warn">' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>' : '');
+                var price = carPrice(w);
+                return '<div class="car-card" data-i="' + i + '" onclick="carTap(' + i + ',' + w.id + ')">' +
+                    '<div class="relative bg-slate-950" style="aspect-ratio:4/5;overflow:hidden">' + photo + soldOv +
+                        '<span style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px">' + (i + 1) + '/' + total + '</span></div>' +
+                    '<div class="p-3.5 space-y-1">' +
+                        '<div class="text-[19px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
+                        '<div class="text-[15px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
+                        '<div class="text-[13px] text-slate-400 truncate">' + (meta || '&nbsp;') + '</div>' +
+                        '<div class="flex items-center justify-between gap-2 pt-1"><div class="flex flex-wrap gap-1.5">' + tags + '</div>' + (price ? '<div class="text-[17px] font-semibold text-white">' + esc(price) + '</div>' : '') + '</div>' +
+                    '</div></div>';
+            }).join('');
+            var nav = 'absolute w-10 h-10 rounded-full flex items-center justify-center bg-slate-900 border border-slate-800 text-slate-100 shadow-lg z-10';
+            var swiped = false;
+            try { swiped = localStorage.getItem('wv_swiped') === '1'; } catch (e) {}
+            box.innerHTML = '<div class="relative">' +
+                '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="scroll-snap-type:x mandatory;padding-left:calc(50% - min(64vw,280px)/2);padding-right:calc(50% - min(64vw,280px)/2)">' + cards + '</div>' +
+                '<button type="button" aria-label="Previous watch" onclick="carStep(-1)" class="' + nav + ' left-0" style="top:34%">' + CAR_L + '</button>' +
+                '<button type="button" aria-label="Next watch" onclick="carStep(1)" class="' + nav + ' right-0" style="top:34%">' + CAR_R + '</button></div>' +
+                '<div id="carDots" class="flex justify-center items-center gap-2 pt-1 h-4"></div>' +
+                (swiped ? '' : '<div id="carHint" class="flex justify-center pt-3"><span class="text-xs text-slate-400 border border-slate-800 rounded-full px-3.5 py-1.5">Swipe to explore the collection</span></div>') +
+                (canMove ? '<div class="flex justify-center gap-3 pt-3"><button type="button" onclick="moveCarouselItem(-1)" class="chip">&lsaquo; Move earlier</button><button type="button" onclick="moveCarouselItem(1)" class="chip">Move later &rsaquo;</button></div>' : '');
+            var track = document.getElementById('carTrack');
+            if (!track) return;
+            track.addEventListener('scroll', carOnScroll, { passive: true });
+            requestAnimationFrame(function() { carGoTo(carouselIndex, false); carUpdate(true); });
+        }
+        function carGoTo(i, smooth) {
+            var track = document.getElementById('carTrack');
+            if (!track) return;
+            var card = track.children[i];
+            if (!card) return;
+            track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+        }
+        function carStep(d) { carGoTo(Math.max(0, Math.min(carouselItems.length - 1, carouselIndex + d)), true); }
+        function carTap(i, id) { if (i !== carouselIndex) carGoTo(i, true); else openDetailModal(id); }
+        function carOnScroll() {
+            if (carRaf) return;
+            carRaf = requestAnimationFrame(function() { carRaf = 0; carUpdate(false); });
+        }
+        function carUpdate(force) {
+            var track = document.getElementById('carTrack');
+            if (!track) return;
+            var kids = track.children, center = track.scrollLeft + track.clientWidth / 2, best = 0, bestD = Infinity;
+            for (var i = 0; i < kids.length; i++) {
+                var c = kids[i], d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - center);
+                if (d < bestD) { bestD = d; best = i; }
+                var f = Math.min(d / (c.offsetWidth + 12), 1);
+                c.style.transform = 'scale(' + (1 - 0.1 * f).toFixed(3) + ')';
+                c.style.opacity = (1 - 0.4 * f).toFixed(2);
+            }
+            if (force || best !== carouselIndex) {
+                var moved = best !== carouselIndex;
+                carouselIndex = best;
+                carSyncImages();
+                carDots();
+                if (moved) {
+                    var hint = document.getElementById('carHint');
+                    if (hint) hint.remove();
+                    try { localStorage.setItem('wv_swiped', '1'); } catch (e) {}
+                }
+            }
+        }
+        function carSyncImages() {
+            var track = document.getElementById('carTrack');
+            if (!track) return;
+            Array.prototype.forEach.call(track.querySelectorAll('img[data-i]'), function(img) {
+                var i = Number(img.dataset.i), w = carouselItems[i];
+                if (!w || !w.images || !w.images.length) return;
+                var want = Math.abs(i - carouselIndex) <= 1 ? w.images[0] : (w.thumb || w.images[0]);
+                if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+            });
+        }
+        function carDots() {
+            var el = document.getElementById('carDots');
+            if (!el) return;
+            var n = carouselItems.length, win = Math.min(5, n);
+            var start = Math.max(0, Math.min(n - win, carouselIndex - Math.floor(win / 2)));
+            var h = '';
+            for (var k = start; k < start + win; k++) {
+                h += '<span class="' + (k === carouselIndex ? 'w-6 bg-indigo-400' : 'w-2 bg-slate-600') + ' h-2 rounded-full"></span>';
+            }
+            el.innerHTML = h;
+        }
+        async function moveCarouselItem(dir) {
+            var i = carouselIndex, j = i + dir;
+            if (j < 0 || j >= carouselItems.length) return;
+            var a = watches.indexOf(carouselItems[i]), b = watches.indexOf(carouselItems[j]);
+            if (a < 0 || b < 0) return;
+            var t = watches[a]; watches[a] = watches[b]; watches[b] = t;
+            carouselIndex = j;
+            await saveVaultData();
+            render();
+        }
 
         var backupPlugin = null;
         function getBackupPlugin() {
@@ -1971,7 +2159,7 @@
             }
             if (bar) {
                 bar.classList.toggle('hidden', !on);
-                if (on) bar.innerHTML = '<span>Reorder mode: press and drag \u2630 to move a watch.</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
+                if (on) bar.innerHTML = '<span>' + (layoutMode === 'carousel' ? 'Reorder mode: use the buttons under the watch to move it.' : 'Reorder mode: press and drag \u2630 to move a watch.') + '</span><button type="button" onclick="setReorder(false)" class="px-3 py-2 text-indigo-400 font-semibold text-xs">Done</button>';
             }
         }
         function onSearch(v) { searchQuery = v; render(); }
@@ -2046,6 +2234,10 @@
 
             var list = document.getElementById('watchList');
             if (!list) return;
+            var carBox = document.getElementById('carouselBox');
+            var useCar = layoutMode === 'carousel' && !!carBox;
+            list.classList.toggle('hidden', useCar);
+            if (carBox) carBox.classList.toggle('hidden', !useCar);
             var q = searchQuery.trim().toLowerCase();
             var filtered = watches.filter(function(w) {
                 return (statusFilter === 'all' || watchStatus(w) === statusFilter) && (activeCategoryFilter === 'All' || (w.categories && w.categories.includes(activeCategoryFilter))) && (!q || watchSearchText(w).indexOf(q) !== -1);
@@ -2054,11 +2246,11 @@
             if (sortMode !== 'custom') filtered = sortWatches(filtered);
 
             if (!filtered.length) {
-                list.innerHTML = '<div class="text-center py-12 text-slate-400 text-sm font-medium bg-slate-900 border border-slate-800 rounded-2xl">' + (q ? 'No watches match "' + esc(searchQuery.trim()) + '".' : 'No watches match these filters.') + '</div>';
+                (useCar ? carBox : list).innerHTML = '<div class="text-center py-12 text-slate-400 text-sm font-medium bg-slate-900 border border-slate-800 rounded-2xl">' + (q ? 'No watches match "' + esc(searchQuery.trim()) + '".' : 'No watches match these filters.') + '</div>';
                 return;
             }
 
-            list.innerHTML = filtered.map(function(w) {
+            if (useCar) { renderCarousel(filtered); } else list.innerHTML = filtered.map(function(w) {
                 var hasImg = !!(w.images && w.images.length);
                 var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
                 var status = watchStatus(w), st = serviceStatus(w);
