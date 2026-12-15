@@ -1644,7 +1644,7 @@
         }
 
         // ----- carousel view -----
-        var carouselIndex = 0, carouselItems = [], carRaf = 0;
+        var carouselIndex = 0, carouselItems = [], carRaf = 0, carRafAt = 0, carTimer = 0;
         var CAR_L = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
         var CAR_R = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
         function carPrice(w) {
@@ -1706,8 +1706,13 @@
         function carStep(d) { carGoTo(Math.max(0, Math.min(carouselItems.length - 1, carouselIndex + d)), true); }
         function carTap(i, id) { if (i !== carouselIndex) carGoTo(i, true); else openDetailModal(id); }
         function carOnScroll() {
-            if (carRaf) return;
+            var now = Date.now();
+            if (carRaf && now - carRafAt < 250) return;
+            carRafAt = now;
             carRaf = requestAnimationFrame(function() { carRaf = 0; carUpdate(false); });
+            // if the screen was paused the frame may never run, so also check shortly after
+            clearTimeout(carTimer);
+            carTimer = setTimeout(function() { carRaf = 0; carUpdate(false); }, 120);
         }
         function carUpdate(force) {
             var track = document.getElementById('carTrack');
@@ -1786,7 +1791,7 @@
             if (IS_NATIVE) {
                 try {
                     if (!hapticPlugin) { try { hapticPlugin = window.Capacitor.registerPlugin('Haptic'); } catch (e) { hapticPlugin = NP('Haptic'); } }
-                    if (hapticPlugin && hapticPlugin.tick) { hapticPlugin.tick(); return; }
+                    if (hapticPlugin && hapticPlugin.tick) { var pr = hapticPlugin.tick(); if (pr && pr.catch) pr.catch(function() { try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {} }); return; }
                 } catch (e) {}
             }
             try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}

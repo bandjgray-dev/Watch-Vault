@@ -314,6 +314,8 @@ import android.content.Context;
 import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -323,8 +325,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 public class HapticPlugin extends Plugin {
 
     @SuppressWarnings("deprecation")
-    @PluginMethod
-    public void tick(PluginCall call) {
+    private void fallbackVibrate() {
         try {
             Vibrator v = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
             if (v != null && v.hasVibrator()) {
@@ -338,6 +339,28 @@ public class HapticPlugin extends Plugin {
             }
         } catch (Exception e) {
             // ignore: haptics are optional
+        }
+    }
+
+    @PluginMethod
+    public void tick(final PluginCall call) {
+        try {
+            final View view = getBridge().getWebView();
+            getActivity().runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    boolean ok = false;
+                    try {
+                        // the same "tick" Android uses for scrolling pickers; works while a finger is on the screen
+                        ok = view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK, HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+                    } catch (Exception e) {
+                        ok = false;
+                    }
+                    if (!ok) fallbackVibrate();
+                }
+            });
+        } catch (Exception e) {
+            fallbackVibrate();
         }
         call.resolve();
     }
