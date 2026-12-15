@@ -390,8 +390,8 @@
                     <div class="seg"><button type="button" data-layout="carousel" onclick="setLayout('carousel')">Carousel</button><button type="button" data-layout="list" onclick="setLayout('list')">List</button><button type="button" data-layout="grid" onclick="setLayout('grid')">Grid</button></div>
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Accent colour</div>
                     <div class="flex gap-3" id="accRow"></div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Vibration when swiping</div>
-                    <div class="seg"><button type="button" data-hl="0" onclick="setHaptic(0)">Off</button><button type="button" data-hl="1" onclick="setHaptic(1)">Light</button><button type="button" data-hl="2" onclick="setHaptic(2)">Medium</button><button type="button" data-hl="3" onclick="setHaptic(3)">Strong</button></div>
+                    <div id="hapticTitle" class="text-xs font-bold uppercase tracking-wider text-slate-400 mt-5 mb-2">Vibration when swiping</div>
+                    <div id="hapticSeg" class="seg"><button type="button" data-hl="0" onclick="setHaptic(0)">Off</button><button type="button" data-hl="1" onclick="setHaptic(1)">Light</button><button type="button" data-hl="2" onclick="setHaptic(2)">Medium</button><button type="button" data-hl="3" onclick="setHaptic(3)">Strong</button></div>
                 </section>
                 <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                     <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Backup</div>
@@ -1628,6 +1628,7 @@
                     return '<button type="button" aria-label="' + ACCENTS[k].n + '" class="swatch' + (k === cur2 ? ' on' : '') + '" style="background:' + ACCENTS[k].d[0] + '" onclick="setAccent(\'' + k + '\')"></button>';
                 }).join('');
             }
+            ['hapticTitle', 'hapticSeg'].forEach(function(id) { var e = document.getElementById(id); if (e) e.classList.toggle('hidden', !IS_NATIVE); });
             var nt = document.getElementById('autoBkNote'), tt = document.getElementById('autoBkTitle');
             if (nt) nt.textContent = IS_NATIVE ? 'Saves your backup file to Documents/WatchVault by itself once a week.' : 'Shows a reminder to back up once a week.';
             if (tt) tt.textContent = IS_NATIVE ? 'Weekly auto-backup' : 'Weekly backup reminder';
@@ -1700,7 +1701,7 @@
         }
         // browsers only allow vibration after a tap; on the web page, ask for one tap until that has happened
         function needsTapForHaptic() {
-            return !IS_NATIVE && hapticOn && !!navigator.vibrate && !!navigator.userActivation && !navigator.userActivation.hasBeenActive;
+            return false;
         }
         function refreshHint() {
             var el = document.getElementById('carHintTxt');
@@ -1801,7 +1802,7 @@
         var hapticOn = hapticLevel > 0;
         var hapticPlugin = null;
         function tick() {
-            if (!hapticOn) return;
+            if (!hapticOn || !IS_NATIVE) return;
             if (IS_NATIVE) {
                 try {
                     if (!hapticPlugin) { try { hapticPlugin = window.Capacitor.registerPlugin('Haptic'); } catch (e) { hapticPlugin = NP('Haptic'); } }
