@@ -1780,7 +1780,17 @@
 
         // ----- vibrate on swipe / auto-backup switches -----
         var hapticOn = (function() { try { return localStorage.getItem('wv_haptic') !== '0'; } catch (e) { return true; } })();
-        function tick() { if (!hapticOn) return; try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
+        var hapticPlugin = null;
+        function tick() {
+            if (!hapticOn) return;
+            if (IS_NATIVE) {
+                try {
+                    if (!hapticPlugin) { try { hapticPlugin = window.Capacitor.registerPlugin('Haptic'); } catch (e) { hapticPlugin = NP('Haptic'); } }
+                    if (hapticPlugin && hapticPlugin.tick) { hapticPlugin.tick(); return; }
+                } catch (e) {}
+            }
+            try { if (navigator.vibrate) navigator.vibrate(15); } catch (e) {}
+        }
         function autoBackupOn() { try { return localStorage.getItem('wv_autobackup') !== '0'; } catch (e) { return true; } }
         function setTog(name, v) {
             if (name === 'haptic') { hapticOn = !!v; try { localStorage.setItem('wv_haptic', v ? '1' : '0'); } catch (e) {} if (v) tick(); }

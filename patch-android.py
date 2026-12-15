@@ -308,6 +308,42 @@ public class AppUpdatePlugin extends Plugin {
 }
 '''
 
+HAPTIC = '''package __PKG__;
+
+import android.content.Context;
+import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+
+@CapacitorPlugin(name = "Haptic")
+public class HapticPlugin extends Plugin {
+
+    @SuppressWarnings("deprecation")
+    @PluginMethod
+    public void tick(PluginCall call) {
+        try {
+            Vibrator v = (Vibrator) getContext().getSystemService(Context.VIBRATOR_SERVICE);
+            if (v != null && v.hasVibrator()) {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    v.vibrate(VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK));
+                } else if (Build.VERSION.SDK_INT >= 26) {
+                    v.vibrate(VibrationEffect.createOneShot(20, 120));
+                } else {
+                    v.vibrate(20);
+                }
+            }
+        } catch (Exception e) {
+            // ignore: haptics are optional
+        }
+        call.resolve();
+    }
+}
+'''
+
 MAIN = '''package __PKG__;
 
 import android.os.Bundle;
@@ -318,11 +354,12 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BackupFilePlugin.class);
         registerPlugin(AppUpdatePlugin.class);
+        registerPlugin(HapticPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
 '''
 
-for name, src in (('BackupFilePlugin', BACKUP), ('AppUpdatePlugin', UPDATE), ('MainActivity', MAIN)):
+for name, src in (('BackupFilePlugin', BACKUP), ('AppUpdatePlugin', UPDATE), ('HapticPlugin', HAPTIC), ('MainActivity', MAIN)):
     open(jdir + '/' + name + '.java', 'w').write(src.replace('__PKG__', app_id))
 print('Added native plugins in', jdir)
