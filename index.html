@@ -1691,12 +1691,24 @@
                 '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="scroll-snap-type:x mandatory;padding-left:calc(50% - min(54vw,236px)/2);padding-right:calc(50% - min(54vw,236px)/2)">' + cards + '</div>' +
                 '</div>' +
                 '<div id="carDots" class="flex justify-center items-center gap-2 pt-1 h-4"></div>' +
-                '<div id="carHint" class="flex justify-center pt-3 pb-2"><span class="text-xs text-slate-400 border border-slate-800 rounded-full px-3.5 py-1.5">Swipe to explore the collection</span></div>';
+                '<div id="carHint" class="flex justify-center pt-3 pb-2"><button type="button" id="carHintTxt" class="text-xs text-slate-400 border border-slate-800 rounded-full px-3.5 py-1.5">Swipe to explore the collection</button></div>';
+            refreshHint();
             var track = document.getElementById('carTrack');
             if (!track) return;
             track.addEventListener('scroll', carOnScroll, { passive: true });
             requestAnimationFrame(function() { carGoTo(carouselIndex, false); carUpdate(true); });
         }
+        // browsers only allow vibration after a tap; on the web page, ask for one tap until that has happened
+        function needsTapForHaptic() {
+            return !IS_NATIVE && hapticOn && !!navigator.vibrate && !!navigator.userActivation && !navigator.userActivation.hasBeenActive;
+        }
+        function refreshHint() {
+            var el = document.getElementById('carHintTxt');
+            if (!el) return;
+            el.textContent = needsTapForHaptic() ? 'Tap here once to turn on vibration' : 'Swipe to explore the collection';
+        }
+        document.addEventListener('click', function() { setTimeout(refreshHint, 0); }, true);
+        document.addEventListener('touchend', function() { setTimeout(refreshHint, 0); }, true);
         function carGoTo(i, smooth) {
             var track = document.getElementById('carTrack');
             if (!track) return;
