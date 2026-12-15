@@ -152,7 +152,7 @@
             <button onclick="setFilter('Chronograph', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Chronograph</button>
             <button onclick="setFilter('Field', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Field</button>
             <button onclick="setFilter('Vintage', this)" class="filter-btn bg-slate-900 text-slate-400 hover:text-slate-200 text-xs font-semibold px-4 py-2.5 rounded-full whitespace-nowrap border border-slate-800 shadow-sm transition-all">Vintage</button>
-        </div><button type="button" id="pickBtn" aria-label="Surprise me: pick a watch to wear" onclick="openPick()" class="chip" style="padding:0;width:40px;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg></button></div>
+        </div></div>
 
         <!-- Watch Cards Container -->
         <div id="reorderBar" class="hidden flex items-center justify-between gap-3 text-xs text-slate-300 bg-slate-900 border border-indigo-400 rounded-xl px-3 py-2"></div>
@@ -1673,7 +1673,7 @@
                     + ((st && !isSold && (st.overdue || st.soon)) ? '<span class="tag tag-warn">' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>' : '');
                 var price = carPrice(w);
                 return '<div class="car-card" data-i="' + i + '" onclick="carTap(' + i + ',' + w.id + ')">' +
-                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + '<div class="car-fade"></div>' + soldOv +
+                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + soldOv +
                         '<span style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px">' + (i + 1) + '/' + total + '</span></div>' +
                     '<div class="px-3.5 pt-2.5 pb-3 space-y-0.5">' +
                         '<div class="text-[19px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
@@ -1847,7 +1847,7 @@
             pickCurrent = w;
             var src = (w.images && w.images.length) ? w.images[0] : '';
             document.getElementById('pickBody').innerHTML =
-                '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + (src ? '<img src="' + esc(src) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No photo</div>') + '<div class="car-fade"></div></div>' +
+                '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + (src ? '<img src="' + esc(src) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No photo</div>') + '</div>' +
                 '<div class="px-5 pt-2 pb-5"><div class="text-xs font-bold uppercase tracking-wider text-slate-400">Today\u2019s pick</div>' +
                 '<div class="text-[22px] font-medium text-white truncate mt-1">' + esc(w.brand || '') + '</div>' +
                 '<div class="text-[16px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
@@ -1879,7 +1879,7 @@
                 var label = isSold ? 'Sold' : status === 'forsale' ? 'For sale' : 'Collection';
                 var price = carPrice(w);
                 return '<div class="gcard" onclick="openDetailModal(' + w.id + ')">' +
-                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + '<div class="car-fade"></div>' + soldOv + '</div>' +
+                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + soldOv + '</div>' +
                     '<div class="px-3 pt-1.5 pb-3 space-y-0.5"><div class="text-[16px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
                     '<div class="text-[13px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
                     '<div class="flex items-center justify-between gap-1 pt-1"><span class="tag" style="padding:2px 8px;font-size:11px">' + label + '</span>' + (price ? '<span class="text-[13px] font-semibold text-white">' + esc(price) + '</span>' : '') + '</div></div></div>';
