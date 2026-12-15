@@ -46,7 +46,7 @@
         .tag-sale { background: rgba(168,199,250,.18); color: #a8c7fa; }
         .tag-sold { background: rgba(255,123,123,.16); color: #ff8a8a; }
         .tag-warn { background: rgba(245,176,76,.16); color: #f5b04c; }
-        .car-card { flex: none; width: min(64vw, 280px); scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); transform-origin: center; transition: transform .12s linear, opacity .12s linear; cursor: pointer; }
+        .car-card { flex: none; width: min(54vw,236px); scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); transform-origin: center; transition: transform .12s linear, opacity .12s linear; cursor: pointer; }
         html.light .car-card { background: #ffffff; border-color: rgba(15,23,42,.10); box-shadow: 0 2px 10px rgba(15,23,42,.10); }
         .seg { display: flex; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
         .seg button { flex: 1; padding: 11px 12px; font-size: 14px; font-weight: 500; color: #c9cfdd; }
@@ -1642,7 +1642,7 @@
             var swiped = false;
             try { swiped = localStorage.getItem('wv_swiped') === '1'; } catch (e) {}
             box.innerHTML = '<div class="relative">' +
-                '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="scroll-snap-type:x mandatory;padding-left:calc(50% - min(64vw,280px)/2);padding-right:calc(50% - min(64vw,280px)/2)">' + cards + '</div>' +
+                '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="scroll-snap-type:x mandatory;padding-left:calc(50% - min(54vw,236px)/2);padding-right:calc(50% - min(54vw,236px)/2)">' + cards + '</div>' +
                 '<button type="button" aria-label="Previous watch" onclick="carStep(-1)" class="' + nav + ' left-0" style="top:34%">' + CAR_L + '</button>' +
                 '<button type="button" aria-label="Next watch" onclick="carStep(1)" class="' + nav + ' right-0" style="top:34%">' + CAR_R + '</button></div>' +
                 '<div id="carDots" class="flex justify-center items-center gap-2 pt-1 h-4"></div>' +
