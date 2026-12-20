@@ -898,6 +898,7 @@
                 description: document.getElementById('description').value,
                 customFields: readCustomFieldValues(),
                 serviceLog: (flushServiceInputs(), currentTempService.slice()),
+                wears: (function() { var o = id ? watches.find(function(w) { return w.id === Number(id); }) : null; return o && o.wears ? o.wears.slice() : []; })(),
                 images: currentTempImages.slice(),
                 thumb: await makeThumb(currentTempImages[0])
             };
@@ -1843,29 +1844,59 @@
             var n = (w.wears || []).length;
             return n ? 'Worn ' + agoText(lastWorn(w)) + ' \u00b7 ' + n + '\u00d7' : 'Not worn yet';
         }
-        async function wearToday(id) {
-            var w = watches.find(function(x) { return x.id === Number(id); });
-            if (!w) return;
-            var t = todayStr();
+        function wearFind(id) { return watches.find(function(x) { return x.id === Number(id); }); }
+        async function wearAdd(id, d) {
+            var w = wearFind(id);
+            if (!w) return false;
             w.wears = w.wears || [];
-            var i = w.wears.indexOf(t);
-            if (i >= 0) { w.wears.splice(i, 1); toast('Removed today\u2019s wear'); }
-            else { w.wears.push(t); w.wears.sort(); toast('Logged: wore the ' + shareName(w) + ' today'); }
+            if (w.wears.indexOf(d) >= 0) { toast('Already logged for that day.'); return false; }
+            w.wears.push(d); w.wears.sort();
             await saveVaultData();
             renderDetailWear(w);
             render();
+            return true;
+        }
+        async function wearToday(id) {
+            var w = wearFind(id);
+            if (w && await wearAdd(id, todayStr())) toast('Logged: wore the ' + shareName(w) + ' today');
+        }
+        async function wearAddDate(id) {
+            var el = document.getElementById('wearDateInput');
+            var d = el ? el.value : '';
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { toast('Pick a date first.'); return; }
+            if (d > todayStr()) { toast('That date is in the future.'); return; }
+            if (await wearAdd(id, d)) toast('Added ' + d);
+        }
+        async function wearRemove(id, d) {
+            var w = wearFind(id);
+            if (!w || !w.wears) return;
+            var i = w.wears.indexOf(d);
+            if (i < 0) return;
+            w.wears.splice(i, 1);
+            await saveVaultData();
+            renderDetailWear(w);
+            render();
+            toast('Removed ' + d);
         }
         function renderDetailWear(w) {
             var el = document.getElementById('detWearSection');
             if (!el) return;
-            var n = (w.wears || []).length, done = n && lastWorn(w) === todayStr();
-            var recent = (w.wears || []).slice(-5).reverse().map(function(d) { return '<span class="tag">' + esc(d) + '</span>'; }).join('');
+            var list = (w.wears || []).slice().reverse(), n = list.length, today = todayStr(), done = n && lastWorn(w) === today;
+            var rows = list.map(function(d) {
+                return '<div class="flex items-center justify-between gap-2 py-1.5"><div class="min-w-0"><span class="text-sm text-slate-100">' + esc(d) + '</span> <span class="text-xs text-slate-400">' + esc(agoText(d)) + '</span></div>' +
+                    '<button type="button" aria-label="Remove ' + esc(d) + '" onclick="wearRemove(' + w.id + ',\'' + esc(d) + '\')" class="w-8 h-8 flex-none rounded-full text-slate-400 text-lg leading-none">&times;</button></div>';
+            }).join('');
             el.innerHTML = '<h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Wear Log</h4>' +
-                '<div class="flex items-center justify-between gap-3 bg-slate-950 p-3 rounded-2xl border border-slate-800/80">' +
-                    '<div class="min-w-0"><div class="text-[15px] text-slate-100">' + (n ? 'Worn ' + n + (n === 1 ? ' time' : ' times') : 'Not worn yet') + '</div>' +
-                    '<div class="text-xs text-slate-400">' + (n ? 'Last worn ' + esc(agoText(lastWorn(w))) : 'Tap the button when you wear it') + '</div></div>' +
-                    '<button type="button" onclick="wearToday(' + w.id + ')" class="flex-none h-10 px-4 rounded-full text-sm font-medium whitespace-nowrap ' + (done ? 'border border-slate-700 text-slate-200' : 'bg-indigo-600') + '">' + (done ? 'Worn today \u2713 (undo)' : 'Wore it today') + '</button>' +
-                '</div>' + (recent ? '<div class="flex flex-wrap gap-1.5 mt-2">' + recent + '</div>' : '');
+                '<div class="bg-slate-950 p-3 rounded-2xl border border-slate-800/80">' +
+                    '<div class="flex items-center justify-between gap-3">' +
+                        '<div class="min-w-0"><div class="text-[15px] text-slate-100">' + (n ? 'Worn ' + n + (n === 1 ? ' time' : ' times') : 'Not worn yet') + '</div>' +
+                        '<div class="text-xs text-slate-400">' + (n ? 'Last worn ' + esc(agoText(lastWorn(w))) : 'Log each day you wear it') + '</div></div>' +
+                        '<button type="button" onclick="wearToday(' + w.id + ')" class="flex-none h-10 px-4 rounded-full text-sm font-medium whitespace-nowrap ' + (done ? 'border border-slate-700 text-slate-300' : 'bg-indigo-600') + '">' + (done ? 'Logged today \u2713' : 'Wore it today') + '</button>' +
+                    '</div>' +
+                    '<div class="flex items-center gap-2 mt-3"><input type="date" id="wearDateInput" max="' + today + '" class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-slate-900 border border-slate-800 text-sm text-slate-100">' +
+                    '<button type="button" onclick="wearAddDate(' + w.id + ')" class="flex-none h-10 px-3 rounded-full border border-slate-700 text-sm text-slate-200 whitespace-nowrap">Add date</button></div>' +
+                    (rows ? '<div class="mt-3 pt-2 border-t border-slate-800 overflow-y-auto" style="max-height:176px">' + rows + '</div>' : '') +
+                '</div>';
         }
 
         // ----- watch of the day -----
@@ -1899,7 +1930,7 @@
             m.classList.add('hidden');
             schedulePopModalState();
         }
-        function pickWear() { var id = pickCurrent && pickCurrent.id; closePick(); if (id) { var w = watches.find(function(x) { return x.id === id; }); if (w && lastWorn(w) !== todayStr()) wearToday(id); else toast('Already logged for today.'); } }
+        function pickWear() { var id = pickCurrent && pickCurrent.id; closePick(); if (id) { var w = watches.find(function(x) { return x.id === id; }); if (w) wearToday(id); } }
         function pickDetails() { var id = pickCurrent && pickCurrent.id; closePick(); if (id) openDetailModal(id); }
 
         // ----- grid view -----
