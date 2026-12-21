@@ -370,6 +370,266 @@ public class HapticPlugin extends Plugin {
 }
 '''
 
+VAULT = '''package __PKG__;
+
+import android.content.ContentValues;
+import android.content.Context;
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.database.sqlite.SQLiteOpenHelper;
+import android.util.Base64;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Random;
+import java.util.Set;
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+@CapacitorPlugin(name = "VaultDb")
+public class VaultDbPlugin extends Plugin {
+
+    private static class Helper extends SQLiteOpenHelper {
+        Helper(Context c) {
+            super(c, "watchvault.db", null, 1);
+        }
+
+        @Override
+        public void onCreate(SQLiteDatabase db) {
+            db.execSQL("CREATE TABLE watch (id INTEGER PRIMARY KEY, pos INTEGER NOT NULL, data TEXT NOT NULL)");
+            db.execSQL("CREATE TABLE photo (watch_id INTEGER NOT NULL, idx INTEGER NOT NULL, file TEXT NOT NULL, PRIMARY KEY (watch_id, idx))");
+            db.execSQL("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)");
+        }
+
+        @Override
+        public void onUpgrade(SQLiteDatabase db, int oldV, int newV) {
+        }
+    }
+
+    private Helper helper;
+
+    private synchronized Helper helper() {
+        if (helper == null) helper = new Helper(getContext());
+        return helper;
+    }
+
+    private File photosDir() {
+        File d = new File(getContext().getFilesDir(), "photos");
+        if (!d.exists()) d.mkdirs();
+        return d;
+    }
+
+    private static boolean isLocalRef(String f) {
+        return !(f.startsWith("http://") || f.startsWith("https://") || f.startsWith("data:"));
+    }
+
+    private String metaGet(SQLiteDatabase db, String k) {
+        Cursor c = db.rawQuery("SELECT v FROM meta WHERE k = ?", new String[] { k });
+        try {
+            return c.moveToFirst() ? c.getString(0) : null;
+        } finally {
+            c.close();
+        }
+    }
+
+    @PluginMethod
+    public void init(PluginCall call) {
+        try {
+            SQLiteDatabase db = helper().getWritableDatabase();
+            JSObject r = new JSObject();
+            r.put("dir", photosDir().getAbsolutePath());
+            Cursor c = db.rawQuery("SELECT COUNT(*) FROM watch", null);
+            int n = 0;
+            if (c.moveToFirst()) n = c.getInt(0);
+            c.close();
+            r.put("count", n);
+            r.put("migrated", "1".equals(metaGet(db, "migrated")));
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("init failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void loadAll(PluginCall call) {
+        try {
+            SQLiteDatabase db = helper().getReadableDatabase();
+            File dir = photosDir();
+            int missing = 0;
+            JSONObject photoMap = new JSONObject();
+            Cursor pc = db.rawQuery("SELECT watch_id, file FROM photo ORDER BY watch_id, idx", null);
+            while (pc.moveToNext()) {
+                String key = String.valueOf(pc.getLong(0));
+                String file = pc.getString(1);
+                JSONArray arr = photoMap.optJSONArray(key);
+                if (arr == null) {
+                    arr = new JSONArray();
+                    photoMap.put(key, arr);
+                }
+                arr.put(file);
+                if (isLocalRef(file)) {
+                    File f = new File(dir, file);
+                    if (!f.exists() || f.length() == 0) missing++;
+                }
+            }
+            pc.close();
+            JSArray list = new JSArray();
+            Cursor wc = db.rawQuery("SELECT id, pos, data FROM watch ORDER BY pos", null);
+            while (wc.moveToNext()) {
+                JSObject o = new JSObject();
+                long id = wc.getLong(0);
+                o.put("id", id);
+                o.put("pos", wc.getInt(1));
+                o.put("data", wc.getString(2));
+                JSONArray ph = photoMap.optJSONArray(String.valueOf(id));
+                o.put("photos", ph == null ? new JSONArray() : ph);
+                list.put(o);
+            }
+            wc.close();
+            JSObject meta = new JSObject();
+            Cursor mc = db.rawQuery("SELECT k, v FROM meta", null);
+            while (mc.moveToNext()) meta.put(mc.getString(0), mc.getString(1));
+            mc.close();
+            JSObject r = new JSObject();
+            r.put("watches", list);
+            r.put("meta", meta);
+            r.put("missing", missing);
+            r.put("dir", dir.getAbsolutePath());
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("load failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void writePhoto(PluginCall call) {
+        try {
+            String data = call.getString("data");
+            String ext = call.getString("ext", "jpg");
+            if (!ext.matches("[a-z0-9]{2,4}")) ext = "jpg";
+            byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+            String name = "p_" + System.currentTimeMillis() + "_" + Long.toHexString(new Random().nextLong() & 0xffffffffL) + "." + ext;
+            FileOutputStream out = new FileOutputStream(new File(photosDir(), name));
+            try {
+                out.write(bytes);
+                out.flush();
+            } finally {
+                out.close();
+            }
+            JSObject r = new JSObject();
+            r.put("file", name);
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("photo write failed: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void saveBatch(PluginCall call) {
+        SQLiteDatabase db = null;
+        try {
+            db = helper().getWritableDatabase();
+            db.beginTransaction();
+            try {
+                JSArray ups = call.getArray("upserts");
+                if (ups != null) {
+                    for (int i = 0; i < ups.length(); i++) {
+                        JSONObject o = ups.getJSONObject(i);
+                        long id = o.getLong("id");
+                        ContentValues cv = new ContentValues();
+                        cv.put("id", id);
+                        cv.put("pos", o.getInt("pos"));
+                        cv.put("data", o.getString("data"));
+                        db.replace("watch", null, cv);
+                        db.delete("photo", "watch_id = ?", new String[] { String.valueOf(id) });
+                        JSONArray ph = o.optJSONArray("photos");
+                        if (ph != null) {
+                            for (int j = 0; j < ph.length(); j++) {
+                                ContentValues pv = new ContentValues();
+                                pv.put("watch_id", id);
+                                pv.put("idx", j);
+                                pv.put("file", ph.getString(j));
+                                db.insertOrThrow("photo", null, pv);
+                            }
+                        }
+                    }
+                }
+                JSArray dels = call.getArray("deleteIds");
+                if (dels != null) {
+                    for (int i = 0; i < dels.length(); i++) {
+                        String id = String.valueOf(dels.getLong(i));
+                        db.delete("watch", "id = ?", new String[] { id });
+                        db.delete("photo", "watch_id = ?", new String[] { id });
+                    }
+                }
+                JSObject meta = call.getObject("meta");
+                if (meta != null) {
+                    Iterator<String> keys = meta.keys();
+                    while (keys.hasNext()) {
+                        String k = keys.next();
+                        ContentValues mv = new ContentValues();
+                        mv.put("k", k);
+                        mv.put("v", meta.getString(k));
+                        db.replace("meta", null, mv);
+                    }
+                }
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+            collectGarbage(db);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("save failed: " + e.getMessage());
+        }
+    }
+
+    // remove photo files that no watch uses any more (only files older than 2 minutes, so a photo that was just written is never lost)
+    private void collectGarbage(SQLiteDatabase db) {
+        try {
+            Set<String> used = new HashSet<String>();
+            Cursor c = db.rawQuery("SELECT file FROM photo", null);
+            while (c.moveToNext()) used.add(c.getString(0));
+            c.close();
+            File[] files = photosDir().listFiles();
+            if (files == null) return;
+            long cutoff = System.currentTimeMillis() - 120000L;
+            for (File f : files) {
+                if (f.getName().startsWith("p_") && !used.contains(f.getName()) && f.lastModified() < cutoff) f.delete();
+            }
+        } catch (Exception e) {
+            // cleaning up is optional
+        }
+    }
+
+    @PluginMethod
+    public void wipe(PluginCall call) {
+        try {
+            SQLiteDatabase db = helper().getWritableDatabase();
+            db.delete("watch", null, null);
+            db.delete("photo", null, null);
+            db.delete("meta", null, null);
+            File[] files = photosDir().listFiles();
+            if (files != null) {
+                for (File f : files) {
+                    if (f.getName().startsWith("p_")) f.delete();
+                }
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("wipe failed: " + e.getMessage());
+        }
+    }
+}
+'''
+
 MAIN = '''package __PKG__;
 
 import android.os.Bundle;
@@ -381,11 +641,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(BackupFilePlugin.class);
         registerPlugin(AppUpdatePlugin.class);
         registerPlugin(HapticPlugin.class);
+        registerPlugin(VaultDbPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
 '''
 
-for name, src in (('BackupFilePlugin', BACKUP), ('AppUpdatePlugin', UPDATE), ('HapticPlugin', HAPTIC), ('MainActivity', MAIN)):
+for name, src in (('BackupFilePlugin', BACKUP), ('AppUpdatePlugin', UPDATE), ('HapticPlugin', HAPTIC), ('VaultDbPlugin', VAULT), ('MainActivity', MAIN)):
     open(jdir + '/' + name + '.java', 'w').write(src.replace('__PKG__', app_id))
 print('Added native plugins in', jdir)

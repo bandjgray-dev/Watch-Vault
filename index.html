@@ -536,55 +536,172 @@
             });
         }
 
-        async function loadVaultData() {
-            try {
-                var db = await openIDB();
-                var tx = db.transaction(['vault', 'categories'], 'readonly');
-                
-                var catStore = tx.objectStore('categories');
-                var catReq = catStore.get('cat_list');
-                catReq.onsuccess = function() {
-                    if (catReq.result && Array.isArray(catReq.result) && catReq.result.length > 0) {
-                        allCategories = catReq.result;
-                    }
-                };
+        // ===== storage =====
+        // Phone app: Android SQLite database (watch details) + photo files. Web page: IndexedDB, as before.
+        var storageMode = 'idb', vaultDb = null, photoDir = '', photoBase = '', savedSig = {}, savedMeta = {}, saveChain = Promise.resolve();
 
-                tx.oncomplete = function() { db.close(); };
-                var store = tx.objectStore('vault');
-                var fReq = store.get('custom_fields');
-                fReq.onsuccess = function() { if (Array.isArray(fReq.result)) customFieldDefs = fReq.result; };
-                var req = store.get('watch_collection');
-                req.onsuccess = function() {
-                    var data = req.result;
-                    if (Array.isArray(data)) {
-                        watches = data.map(function(w) {
-                            if (!w.categories && w.category) {
-                                w.categories = [w.category];
-                            } else if (!w.categories) {
-                                w.categories = ['General'];
-                            }
-                            return w;
-                        });
-                    } else {
-                        watches = JSON.parse(JSON.stringify(defaultWatches));
-                        saveVaultData();
+        function getVault() {
+            if (vaultDb) return vaultDb;
+            try { vaultDb = window.Capacitor.registerPlugin('VaultDb'); } catch (e) { vaultDb = window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.VaultDb : null; }
+            return vaultDb;
+        }
+        function photoUrl(file) {
+            if (/^(https?:|data:)/i.test(file)) return file;
+            return window.Capacitor.convertFileSrc('file://' + photoDir + '/' + file);
+        }
+        function photoRef(u) {
+            if (photoBase && u.indexOf(photoBase) === 0) return decodeURIComponent(u.slice(photoBase.length));
+            return u;
+        }
+        function fixCategories(w) {
+            if (!w.categories && w.category) w.categories = [w.category];
+            else if (!w.categories) w.categories = ['General'];
+            return w;
+        }
+        function cloneDefaults() { return JSON.parse(JSON.stringify(defaultWatches)); }
+
+        async function idbLoadRaw() {
+            var out = { watches: null, cats: null, fields: null };
+            var db = await openIDB();
+            await new Promise(function(resolve, reject) {
+                var tx = db.transaction(['vault', 'categories'], 'readonly');
+                var c = tx.objectStore('categories').get('cat_list');
+                var f = tx.objectStore('vault').get('custom_fields');
+                var w = tx.objectStore('vault').get('watch_collection');
+                tx.oncomplete = function() { out.cats = c.result; out.fields = f.result; out.watches = w.result; db.close(); resolve(); };
+                tx.onerror = tx.onabort = function() { db.close(); reject(tx.error); };
+            });
+            return out;
+        }
+        function adoptRaw(raw) {
+            if (Array.isArray(raw.cats) && raw.cats.length > 0) allCategories = raw.cats;
+            if (Array.isArray(raw.fields)) customFieldDefs = raw.fields;
+            if (Array.isArray(raw.watches)) { watches = raw.watches.map(fixCategories); return true; }
+            return false;
+        }
+        function afterLoad() { renderCategoryFilters(); render(); }
+
+        async function loadFromIdb() {
+            storageMode = 'idb';
+            try {
+                var raw = await idbLoadRaw();
+                if (!adoptRaw(raw)) {
+                    watches = cloneDefaults();
+                    saveVaultData();
+                }
+            } catch (err) {
+                watches = cloneDefaults();
+            }
+            afterLoad();
+        }
+
+        function vaultSig(w, pos, refs) {
+            var core = Object.assign({}, w);
+            delete core.images;
+            return { data: JSON.stringify(core), sig: pos + '|' + JSON.stringify(core) + '|' + refs.join(',') };
+        }
+
+        async function loadFromVault() {
+            var v = getVault();
+            var info = await v.init();
+            photoDir = info.dir;
+            photoBase = photoUrl('');
+            savedSig = {}; savedMeta = {};
+            if (info.migrated) {
+                var all = await v.loadAll();
+                var meta = all.meta || {};
+                if (meta.cat_list) { var c = JSON.parse(meta.cat_list); if (Array.isArray(c) && c.length) allCategories = c; }
+                if (meta.custom_fields) { var f = JSON.parse(meta.custom_fields); if (Array.isArray(f)) customFieldDefs = f; }
+                savedMeta = { cat_list: meta.cat_list || '', custom_fields: meta.custom_fields || '' };
+                watches = (all.watches || []).map(function(row, i) {
+                    var w = fixCategories(JSON.parse(row.data));
+                    var refs = (row.photos || []).slice();
+                    w.images = refs.map(photoUrl);
+                    savedSig[w.id] = vaultSig(w, i, refs).sig;
+                    return w;
+                });
+                storageMode = 'sqlite';
+                afterLoad();
+                return true;
+            }
+            // first start with the database: copy everything over from the old storage (the old copy is left untouched)
+            var raw = null, fromOld = false;
+            try { raw = await idbLoadRaw(); } catch (e) { raw = { watches: null }; }
+            if (adoptRaw(raw)) fromOld = true;
+            else { watches = cloneDefaults(); }
+            storageMode = 'sqlite';
+            var expect = watches.map(function(w) { return (w.images || []).length; });
+            var ok = await saveSqlite();
+            if (!ok) throw new Error('copy to database failed');
+            var chk = await v.loadAll();
+            if ((chk.missing || 0) > 0 || (chk.watches || []).length !== watches.length) throw new Error('database check failed');
+            var probe = null;
+            for (var i = 0; i < watches.length; i++) { if (watches[i].images && watches[i].images.length && photoBase && watches[i].images[0].indexOf(photoBase) === 0) { probe = watches[i].images[0]; break; } }
+            if (probe) { var pr = await fetch(probe); if (!pr.ok) throw new Error('photo files are not readable'); await pr.blob(); }
+            for (var k = 0; k < watches.length; k++) { if ((watches[k].images || []).length !== expect[k]) throw new Error('photo count mismatch'); }
+            await v.saveBatch({ meta: { migrated: '1' } });
+            afterLoad();
+            if (fromOld) toast('Your collection now lives in a database on your phone. Nothing was lost.');
+            return true;
+        }
+
+        async function loadVaultData() {
+            if (typeof IS_NATIVE !== 'undefined' && IS_NATIVE && getVault()) {
+                try {
+                    if (await loadFromVault()) return;
+                } catch (e) {
+                    console.error('Database load failed, using the old storage', e);
+                    try { await getVault().wipe(); } catch (e2) {}
+                    storageMode = 'idb'; savedSig = {}; savedMeta = {};
+                }
+            }
+            await loadFromIdb();
+        }
+
+        async function saveSqlite() {
+            try {
+                var v = getVault(), list = watches.slice(), ups = [], present = {};
+                for (var i = 0; i < list.length; i++) {
+                    var w = list[i], refs = [], imgs = w.images || [];
+                    for (var j = 0; j < imgs.length; j++) {
+                        var u = imgs[j];
+                        if (/^data:image\//i.test(u)) {
+                            var comma = u.indexOf(',');
+                            var ext = /^data:image\/png/i.test(u) ? 'png' : (/^data:image\/webp/i.test(u) ? 'webp' : 'jpg');
+                            var r = await v.writePhoto({ data: u.slice(comma + 1), ext: ext });
+                            imgs[j] = photoUrl(r.file);
+                            refs.push(r.file);
+                        } else {
+                            refs.push(photoRef(u));
+                        }
                     }
-                    renderCategoryFilters();
-                    render();
-                };
-                req.onerror = function() {
-                    watches = JSON.parse(JSON.stringify(defaultWatches));
-                    renderCategoryFilters();
-                    render();
-                };
-            } catch(err) {
-                watches = JSON.parse(JSON.stringify(defaultWatches));
-                renderCategoryFilters();
-                render();
+                    present[w.id] = 1;
+                    var vs = vaultSig(w, i, refs);
+                    if (savedSig[w.id] !== vs.sig) ups.push({ id: w.id, pos: i, data: vs.data, photos: refs, sig: vs.sig });
+                }
+                var dels = Object.keys(savedSig).filter(function(id) { return !present[id]; }).map(Number);
+                var meta = {}, catJ = JSON.stringify(allCategories), cfJ = JSON.stringify(customFieldDefs);
+                if (savedMeta.cat_list !== catJ) meta.cat_list = catJ;
+                if (savedMeta.custom_fields !== cfJ) meta.custom_fields = cfJ;
+                if (!ups.length && !dels.length && !Object.keys(meta).length) return true;
+                await v.saveBatch({
+                    upserts: ups.map(function(x) { return { id: x.id, pos: x.pos, data: x.data, photos: x.photos }; }),
+                    deleteIds: dels,
+                    meta: meta
+                });
+                ups.forEach(function(x) { savedSig[x.id] = x.sig; });
+                dels.forEach(function(id) { delete savedSig[id]; });
+                if (meta.cat_list !== undefined) savedMeta.cat_list = meta.cat_list;
+                if (meta.custom_fields !== undefined) savedMeta.custom_fields = meta.custom_fields;
+                return true;
+            } catch (err) {
+                console.error('Database save error:', err);
+                toast('Could not save your changes (' + ((err && err.message) || err) + '). Export a backup to be safe.');
+                return false;
             }
         }
 
-        async function saveVaultData() {
+        async function saveIdb() {
             try {
                 var db = await openIDB();
                 await new Promise(function(resolve, reject) {
@@ -601,6 +718,31 @@
                 toast("Could not save your changes (storage may be full). Export a backup and free some space.");
                 return false;
             }
+        }
+
+        // saves run one at a time, in order
+        function saveVaultData() {
+            var run = function() { return storageMode === 'sqlite' ? saveSqlite() : saveIdb(); };
+            var p = saveChain.then(run, run);
+            saveChain = p.catch(function() {});
+            return p;
+        }
+
+        // ----- backups always contain the photos themselves, whichever storage is in use -----
+        function imgToDataUrl(src) {
+            if (!src || /^data:/i.test(src) || !photoBase || src.indexOf(photoBase) !== 0) return Promise.resolve(src);
+            return fetch(src).then(function(r) { return r.blob(); }).then(function(b) {
+                return new Promise(function(res, rej) { var fr = new FileReader(); fr.onload = function() { res(String(fr.result)); }; fr.onerror = function() { rej(fr.error); }; fr.readAsDataURL(b); });
+            });
+        }
+        async function backupJson() {
+            var out = [];
+            for (var i = 0; i < watches.length; i++) {
+                var c = Object.assign({}, watches[i]);
+                if (c.images) { var arr = []; for (var j = 0; j < c.images.length; j++) arr.push(await imgToDataUrl(c.images[j])); c.images = arr; }
+                out.push(c);
+            }
+            return JSON.stringify({ watches: out, categories: allCategories, customFields: customFieldDefs }, null, 2);
         }
 
         document.addEventListener('DOMContentLoaded', loadVaultData);
@@ -1961,7 +2103,7 @@
                 try {
                     var bf = getBackupPlugin();
                     if (bf && bf.saveToDocuments) {
-                        var json = JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2);
+                        var json = await backupJson();
                         var d = await bf.saveToDocuments({ data: json, fileName: 'watch-vault-backup.json' });
                         if (d && d.saved) { setLastBackup(); renderBackupStatus(); toast('Weekly backup saved to ' + (d.path || 'Documents/WatchVault')); return; }
                     }
@@ -2106,7 +2248,7 @@
         }
 
         async function nativeExportBackup() {
-            var json = JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2);
+            var json = await backupJson();
             var bf = getBackupPlugin();
             if (bf) {
                 // 1) preferred: one file in Documents/WatchVault that is simply overwritten each time
@@ -2316,7 +2458,7 @@
 
         async function exportBackup() {
             if (IS_NATIVE) return nativeExportBackup();
-            var blob = new Blob([JSON.stringify({ watches: watches, categories: allCategories, customFields: customFieldDefs }, null, 2)], { type: 'application/json' });
+            var blob = new Blob([await backupJson()], { type: 'application/json' });
             if ('showSaveFilePicker' in window && window.self === window.top) {
                 try {
                     var handle = await getBackupHandle();
