@@ -48,8 +48,8 @@
         .tag-sale { background: rgba(var(--acc-rgb),.18); color: var(--acc-t); }
         .tag-sold { background: rgba(255,123,123,.16); color: #ff8a8a; }
         .tag-warn { background: rgba(245,176,76,.16); color: #f5b04c; }
-        .car-ph { flex: none; width: min(54vw,236px); height: 1px; scroll-snap-align: center; }
-        .car-card { flex: none; width: min(54vw,236px); scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); transform-origin: center; transition: transform .12s linear, opacity .12s linear; cursor: pointer; }
+        .car-ph { flex: none; width: var(--carw,min(54vw,236px)); height: 1px; scroll-snap-align: center; }
+        .car-card { flex: none; width: var(--carw,min(54vw,236px)); scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); transform-origin: center; transition: transform .12s linear, opacity .12s linear; cursor: pointer; }
         html.light .car-card { background: #ffffff; border-color: rgba(15,23,42,.10); box-shadow: 0 2px 10px rgba(15,23,42,.10); }
         #carouselBox:not(.hidden) { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 300px); min-height: calc(100dvh - 300px); }
         .car-fade { position: absolute; left: 0; right: 0; bottom: -1px; height: 40%; pointer-events: none; background: linear-gradient(to bottom, rgba(35,35,40,0), #232328); }
@@ -1822,7 +1822,8 @@
                 '</div></div>';
         }
         var CAR_WIN = 12;
-        function carCardW() { return Math.min(0.54 * window.innerWidth, 236); }
+        function carReorder() { return !!(reorderMode && sortMode === 'custom' && !searchQuery.trim()); }
+        function carCardW() { return carReorder() ? Math.min(0.40 * window.innerWidth, 170) : Math.min(0.54 * window.innerWidth, 236); }
         // every slot always exists in the track (cards near the middle, empty same-size slots elsewhere) so swipe-snapping keeps working
         function carPh(i) { return '<div class="car-ph" data-i="' + i + '"></div>'; }
         function carWindowHtml(start, end, total) {
@@ -1848,6 +1849,7 @@
             var box = document.getElementById('carouselBox');
             if (!box) return;
             carouselItems = items;
+            box.style.setProperty('--carw', carCardW() + 'px');
             var total = items.length;
             if (carouselIndex > total - 1) carouselIndex = total - 1;
             if (carouselIndex < 0) carouselIndex = 0;
@@ -1858,7 +1860,7 @@
             var swiped = false;
             try { swiped = localStorage.getItem('wv_swiped') === '1'; } catch (e) {}
             box.innerHTML = (canMove ? '<div class="flex justify-center gap-3 pb-1"><button type="button" onclick="moveCarouselItem(-1)" class="chip">&lsaquo; Move earlier</button><button type="button" onclick="moveCarouselItem(1)" class="chip">Move later &rsaquo;</button></div>' : '') + '<div class="relative">' +
-                '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="overflow-anchor:none;scroll-snap-type:x mandatory;padding-left:calc(50% - min(54vw,236px)/2);padding-right:calc(50% - min(54vw,236px)/2)">' + cards + '</div>' +
+                '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="overflow-anchor:none;scroll-snap-type:x mandatory;padding-left:calc(50% - var(--carw,min(54vw,236px))/2);padding-right:calc(50% - var(--carw,min(54vw,236px))/2)">' + cards + '</div>' +
                 '</div>' +
                 '<div id="carDots" class="flex justify-center items-center gap-2 pt-1 h-4"></div>' +
                 '<div id="carHint" class="flex justify-center pt-3 pb-2"><button type="button" id="carHintTxt" class="text-xs text-slate-400 border border-slate-800 rounded-full px-3.5 py-1.5">Swipe to explore the collection</button></div>';
@@ -1911,7 +1913,7 @@
             Array.prototype.forEach.call(track.querySelectorAll('.car-card'), function(c) {
                 var f = Math.min(Math.abs(Number(c.dataset.i) - pos), 1);
                 c.style.transform = 'scale(' + (1 - 0.1 * f).toFixed(3) + ')';
-                c.style.opacity = (1 - 0.4 * f).toFixed(2);
+                c.style.opacity = (1 - (carReorder() ? 0.08 : 0.4) * f).toFixed(2);
             });
         }
         function carSyncImages() {
