@@ -48,6 +48,7 @@
         .tag-sale { background: rgba(var(--acc-rgb),.18); color: var(--acc-t); }
         .tag-sold { background: rgba(255,123,123,.16); color: #ff8a8a; }
         .tag-warn { background: rgba(245,176,76,.16); color: #f5b04c; }
+        .car-ph { flex: none; width: min(54vw,236px); height: 1px; scroll-snap-align: center; }
         .car-card { flex: none; width: min(54vw,236px); scroll-snap-align: center; border-radius: 22px; overflow: hidden; background: #232328; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 1px 3px rgba(0,0,0,.35); transform-origin: center; transition: transform .12s linear, opacity .12s linear; cursor: pointer; }
         html.light .car-card { background: #ffffff; border-color: rgba(15,23,42,.10); box-shadow: 0 2px 10px rgba(15,23,42,.10); }
         #carouselBox:not(.hidden) { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 300px); min-height: calc(100dvh - 300px); }
@@ -558,7 +559,7 @@
             else if (!w.categories) w.categories = ['General'];
             return w;
         }
-        function cloneDefaults() { return JSON.parse(JSON.stringify(defaultWatches)); }
+        function cloneDefaults() { return []; }
 
         async function idbLoadRaw() {
             var out = { watches: null, cats: null, fields: null };
@@ -1798,6 +1799,51 @@
             var ask = String(w.askingPrice == null ? '' : w.askingPrice).trim();
             return ask !== '' ? shareMoney(ask) : '';
         }
+        function carCardHtml(w, i, total) {
+            var hasImg = !!(w.images && w.images.length);
+            var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
+            var status = watchStatus(w), st = serviceStatus(w);
+            var dd = Math.abs(i - carouselIndex), src = dd <= 1 ? (hasImg ? w.images[0] : '') : (dd <= 3 ? (w.thumb || (hasImg ? w.images[0] : '')) : '');
+            var photo = hasImg ? '<img data-i="' + i + '"' + (src ? ' src="' + esc(src) + '"' : '') + ' alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No photo</div>';
+            var soldOv = isSold ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="text-red-400 font-extrabold text-2xl tracking-widest -rotate-12 bg-black/60 px-2 py-0.5 rounded-md">SOLD</span></div>' : '';
+            var meta = [w.refNumber ? 'Ref ' + w.refNumber : '', w.dateOfManufacture || ''].filter(Boolean).map(esc).join(' &middot; ');
+            var tags = (isSold ? '<span class="tag tag-sold">Sold</span>' : status === 'forsale' ? '<span class="tag tag-sale">For sale</span>' : '<span class="tag">Collection</span>')
+                + ((st && !isSold && (st.overdue || st.soon)) ? '<span class="tag tag-warn">' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>' : '');
+            var price = carPrice(w);
+            return '<div class="car-card" data-i="' + i + '" onclick="carTap(' + i + ',' + w.id + ')">' +
+                '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + soldOv +
+                    '<span style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px">' + (i + 1) + '/' + total + '</span></div>' +
+                '<div class="px-3.5 pt-2.5 pb-3 space-y-0.5">' +
+                    '<div class="text-[19px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
+                    '<div class="text-[15px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
+                    '<div class="text-[13px] text-slate-400 truncate">' + (meta || '&nbsp;') + '</div>' +
+                    '<div class="text-[12px] text-slate-400 truncate">' + (isSold ? '&nbsp;' : esc(wearText(w))) + '</div>' +
+                    '<div class="flex items-center justify-between gap-2 pt-1"><div class="flex flex-wrap gap-1.5">' + tags + '</div>' + (price ? '<div class="text-[17px] font-semibold text-white">' + esc(price) + '</div>' : '') + '</div>' +
+                '</div></div>';
+        }
+        var CAR_WIN = 12;
+        function carCardW() { return Math.min(0.54 * window.innerWidth, 236); }
+        // every slot always exists in the track (cards near the middle, empty same-size slots elsewhere) so swipe-snapping keeps working
+        function carPh(i) { return '<div class="car-ph" data-i="' + i + '"></div>'; }
+        function carWindowHtml(start, end, total) {
+            var h = '';
+            for (var i = 0; i < total; i++) h += (i >= start && i < end) ? carCardHtml(carouselItems[i], i, total) : carPh(i);
+            return h;
+        }
+        function carRewindow() {
+            var track = document.getElementById('carTrack');
+            if (!track) return;
+            var total = carouselItems.length;
+            var ns = Math.max(0, carouselIndex - CAR_WIN), ne = Math.min(total, carouselIndex + CAR_WIN + 1);
+            var kids = track.children;
+            for (var i = 0; i < kids.length; i++) {
+                var el = kids[i], isCard = el.classList.contains('car-card'), want = i >= ns && i < ne;
+                if (isCard === want) continue;
+                var tpl = document.createElement('template');
+                tpl.innerHTML = want ? carCardHtml(carouselItems[i], i, total) : carPh(i);
+                track.replaceChild(tpl.content.firstChild, el);
+            }
+        }
         function renderCarousel(items) {
             var box = document.getElementById('carouselBox');
             if (!box) return;
@@ -1806,33 +1852,13 @@
             if (carouselIndex > total - 1) carouselIndex = total - 1;
             if (carouselIndex < 0) carouselIndex = 0;
             var canMove = reorderMode && sortMode === 'custom' && !searchQuery.trim();
-            var cards = items.map(function(w, i) {
-                var hasImg = !!(w.images && w.images.length);
-                var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
-                var status = watchStatus(w), st = serviceStatus(w);
-                var src = Math.abs(i - carouselIndex) <= 1 ? (hasImg ? w.images[0] : '') : (w.thumb || (hasImg ? w.images[0] : ''));
-                var photo = src ? '<img data-i="' + i + '" src="' + esc(src) + '" alt="" class="w-full h-full object-cover">' : '<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">No photo</div>';
-                var soldOv = isSold ? '<div class="absolute inset-0 flex items-center justify-center pointer-events-none"><span class="text-red-400 font-extrabold text-2xl tracking-widest -rotate-12 bg-black/60 px-2 py-0.5 rounded-md">SOLD</span></div>' : '';
-                var meta = [w.refNumber ? 'Ref ' + w.refNumber : '', w.dateOfManufacture || ''].filter(Boolean).map(esc).join(' &middot; ');
-                var tags = (isSold ? '<span class="tag tag-sold">Sold</span>' : status === 'forsale' ? '<span class="tag tag-sale">For sale</span>' : '<span class="tag">Collection</span>')
-                    + ((st && !isSold && (st.overdue || st.soon)) ? '<span class="tag tag-warn">' + (st.overdue ? 'Service overdue' : 'Service due soon') + '</span>' : '');
-                var price = carPrice(w);
-                return '<div class="car-card" data-i="' + i + '" onclick="carTap(' + i + ',' + w.id + ')">' +
-                    '<div class="relative bg-slate-950" style="aspect-ratio:1/1;overflow:hidden">' + photo + soldOv +
-                        '<span style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px">' + (i + 1) + '/' + total + '</span></div>' +
-                    '<div class="px-3.5 pt-2.5 pb-3 space-y-0.5">' +
-                        '<div class="text-[19px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
-                        '<div class="text-[15px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
-                        '<div class="text-[13px] text-slate-400 truncate">' + (meta || '&nbsp;') + '</div>' +
-                        '<div class="text-[12px] text-slate-400 truncate">' + (isSold ? '&nbsp;' : esc(wearText(w))) + '</div>' +
-                        '<div class="flex items-center justify-between gap-2 pt-1"><div class="flex flex-wrap gap-1.5">' + tags + '</div>' + (price ? '<div class="text-[17px] font-semibold text-white">' + esc(price) + '</div>' : '') + '</div>' +
-                    '</div></div>';
-            }).join('');
+            var wStart = Math.max(0, carouselIndex - CAR_WIN), wEnd = Math.min(total, carouselIndex + CAR_WIN + 1);
+            var cards = carWindowHtml(wStart, wEnd, total);
             var nav = 'absolute w-10 h-10 rounded-full flex items-center justify-center bg-slate-900 border border-slate-800 text-slate-100 shadow-lg z-10';
             var swiped = false;
             try { swiped = localStorage.getItem('wv_swiped') === '1'; } catch (e) {}
             box.innerHTML = (canMove ? '<div class="flex justify-center gap-3 pb-1"><button type="button" onclick="moveCarouselItem(-1)" class="chip">&lsaquo; Move earlier</button><button type="button" onclick="moveCarouselItem(1)" class="chip">Move later &rsaquo;</button></div>' : '') + '<div class="relative">' +
-                '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="scroll-snap-type:x mandatory;padding-left:calc(50% - min(54vw,236px)/2);padding-right:calc(50% - min(54vw,236px)/2)">' + cards + '</div>' +
+                '<div id="carTrack" class="relative flex gap-3 overflow-x-auto no-scrollbar py-3" style="overflow-anchor:none;scroll-snap-type:x mandatory;padding-left:calc(50% - min(54vw,236px)/2);padding-right:calc(50% - min(54vw,236px)/2)">' + cards + '</div>' +
                 '</div>' +
                 '<div id="carDots" class="flex justify-center items-center gap-2 pt-1 h-4"></div>' +
                 '<div id="carHint" class="flex justify-center pt-3 pb-2"><button type="button" id="carHintTxt" class="text-xs text-slate-400 border border-slate-800 rounded-full px-3.5 py-1.5">Swipe to explore the collection</button></div>';
@@ -1855,10 +1881,8 @@
         document.addEventListener('touchend', function() { setTimeout(refreshHint, 0); }, true);
         function carGoTo(i, smooth) {
             var track = document.getElementById('carTrack');
-            if (!track) return;
-            var card = track.children[i];
-            if (!card) return;
-            track.scrollTo({ left: card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2, behavior: smooth ? 'smooth' : 'auto' });
+            if (!track || i < 0 || i >= carouselItems.length) return;
+            track.scrollTo({ left: i * (carCardW() + 12), behavior: smooth ? 'smooth' : 'auto' });
         }
         function carStep(d) { carGoTo(Math.max(0, Math.min(carouselItems.length - 1, carouselIndex + d)), true); }
         function carTap(i, id) { if (i !== carouselIndex) carGoTo(i, true); else openDetailModal(id); }
@@ -1873,22 +1897,22 @@
         }
         function carUpdate(force) {
             var track = document.getElementById('carTrack');
-            if (!track) return;
-            var kids = track.children, center = track.scrollLeft + track.clientWidth / 2, best = 0, bestD = Infinity;
-            for (var i = 0; i < kids.length; i++) {
-                var c = kids[i], d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - center);
-                if (d < bestD) { bestD = d; best = i; }
-                var f = Math.min(d / (c.offsetWidth + 12), 1);
-                c.style.transform = 'scale(' + (1 - 0.1 * f).toFixed(3) + ')';
-                c.style.opacity = (1 - 0.4 * f).toFixed(2);
-            }
+            if (!track || !carouselItems.length) return;
+            var step = carCardW() + 12, pos = track.scrollLeft / step;
+            var best = Math.max(0, Math.min(carouselItems.length - 1, Math.round(pos)));
             if (force || best !== carouselIndex) {
                 var moved = best !== carouselIndex;
                 carouselIndex = best;
+                carRewindow();
                 carSyncImages();
                 carDots();
                 if (moved) { tick(); try { localStorage.setItem('wv_swiped', '1'); } catch (e) {} }
             }
+            Array.prototype.forEach.call(track.querySelectorAll('.car-card'), function(c) {
+                var f = Math.min(Math.abs(Number(c.dataset.i) - pos), 1);
+                c.style.transform = 'scale(' + (1 - 0.1 * f).toFixed(3) + ')';
+                c.style.opacity = (1 - 0.4 * f).toFixed(2);
+            });
         }
         function carSyncImages() {
             var track = document.getElementById('carTrack');
@@ -1896,8 +1920,10 @@
             Array.prototype.forEach.call(track.querySelectorAll('img[data-i]'), function(img) {
                 var i = Number(img.dataset.i), w = carouselItems[i];
                 if (!w || !w.images || !w.images.length) return;
-                var want = Math.abs(i - carouselIndex) <= 1 ? w.images[0] : (w.thumb || w.images[0]);
-                if (img.getAttribute('src') !== want) img.setAttribute('src', want);
+                var dd = Math.abs(i - carouselIndex);
+                var want = dd <= 1 ? w.images[0] : (dd <= 3 ? (w.thumb || w.images[0]) : '');
+                if (!want) { if (img.getAttribute('src')) img.removeAttribute('src'); }
+                else if (img.getAttribute('src') !== want) img.setAttribute('src', want);
             });
         }
         function carDots() {
@@ -2076,8 +2102,8 @@
         function pickDetails() { var id = pickCurrent && pickCurrent.id; closePick(); if (id) openDetailModal(id); }
 
         // ----- grid view -----
-        function renderGridHtml(items) {
-            return items.map(function(w) {
+        function gridCardHtml(w) {
+            {
                 var hasImg = !!(w.images && w.images.length);
                 var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
                 var status = watchStatus(w);
@@ -2091,7 +2117,33 @@
                     '<div class="px-3 pt-1.5 pb-3 space-y-0.5"><div class="text-[16px] font-medium text-white truncate">' + esc(w.brand || '') + '</div>' +
                     '<div class="text-[13px] text-slate-100 truncate">' + esc(w.model || '') + '</div>' +
                     '<div class="flex items-center justify-between gap-1 pt-1"><span class="tag" style="padding:2px 8px;font-size:11px">' + label + '</span>' + (price ? '<span class="text-[13px] font-semibold text-white">' + esc(price) + '</span>' : '') + '</div></div></div>';
-            }).join('');
+            }
+        }
+
+        // long collections draw a screenful at a time and add more as you scroll
+        var CHUNK = 30, listShown = 30, listSigPrev = '', moreObs = null;
+        function moreSentinel() { return '<div id="moreSentinel" style="grid-column:1/-1;height:1px"></div>'; }
+        function renderChunked(list, items, fn, sig) {
+            if (moreObs) { moreObs.disconnect(); moreObs = null; }
+            if (sig !== listSigPrev) { listSigPrev = sig; listShown = CHUNK; }
+            var n = Math.min(items.length, Math.max(listShown, CHUNK));
+            list.innerHTML = items.slice(0, n).map(fn).join('') + (n < items.length ? moreSentinel() : '');
+            if (n < items.length) observeMore(list, items, fn, n);
+        }
+        function observeMore(list, items, fn, n) {
+            var sEl = document.getElementById('moreSentinel');
+            if (!sEl) return;
+            if (!('IntersectionObserver' in window)) { list.innerHTML = items.map(fn).join(''); return; }
+            moreObs = new IntersectionObserver(function(entries) {
+                if (!entries[0].isIntersecting) return;
+                moreObs.disconnect();
+                var next = Math.min(items.length, n + CHUNK * 2);
+                sEl.remove();
+                list.insertAdjacentHTML('beforeend', items.slice(n, next).map(fn).join('') + (next < items.length ? moreSentinel() : ''));
+                listShown = next;
+                if (next < items.length) observeMore(list, items, fn, next);
+            }, { rootMargin: '800px' });
+            moreObs.observe(sEl);
         }
 
         // ----- weekly auto-backup -----
@@ -2724,7 +2776,7 @@
             if (!dragState || e.pointerId !== dragState.pid) return;
             dragState.card.classList.remove('dragging');
             dragState = null;
-            var ids = Array.prototype.map.call(document.getElementById('watchList').children, function(c) { return Number(c.dataset.wid); });
+            var ids = Array.prototype.filter.call(document.getElementById('watchList').children, function(c) { return c.dataset && c.dataset.wid; }).map(function(c) { return Number(c.dataset.wid); });
             var set = {}, slots = [], byId = {};
             ids.forEach(function(id) { set[id] = 1; });
             watches.forEach(function(w, i) { byId[w.id] = w; if (set[w.id]) slots.push(i); });
@@ -2766,11 +2818,20 @@
             if (sortMode !== 'custom') filtered = sortWatches(filtered);
 
             if (!filtered.length) {
+                if (!watches.length) {
+                    (useCar ? carBox : list).innerHTML = '<div style="grid-column:1/-1" class="text-center py-12 px-5 bg-slate-900 border border-slate-800 rounded-2xl">' +
+                        '<div class="text-xl font-medium text-white mb-1">Welcome to Watch Vault</div>' +
+                        '<div class="text-sm text-slate-400 mb-5">Your collection is empty. Add your first watch, or restore a backup from Settings.</div>' +
+                        '<div class="flex flex-wrap justify-center gap-2"><button type="button" onclick="openModal()" class="h-11 px-5 rounded-full bg-indigo-600 font-medium text-[15px]">Add a watch</button>' +
+                        '<button type="button" onclick="openSettings()" class="h-11 px-5 rounded-full border border-slate-700 text-slate-200 font-medium text-[15px]">Open settings</button></div></div>';
+                    return;
+                }
                 (useCar ? carBox : list).innerHTML = '<div style="grid-column:1/-1" class="text-center py-12 text-slate-400 text-sm font-medium bg-slate-900 border border-slate-800 rounded-2xl">' + (q ? 'No watches match "' + esc(searchQuery.trim()) + '".' : 'No watches match these filters.') + '</div>';
                 return;
             }
 
-            if (useCar) { renderCarousel(filtered); } else if (layoutMode === 'grid') { list.innerHTML = renderGridHtml(filtered); } else list.innerHTML = filtered.map(function(w) {
+            var chunkSig = layoutMode + '|' + statusFilter + '|' + activeCategoryFilter + '|' + q + '|' + sortMode;
+            if (useCar) { renderCarousel(filtered); } else if (layoutMode === 'grid') { renderChunked(list, filtered, gridCardHtml, chunkSig); } else renderChunked(list, filtered, function(w) {
                 var hasImg = !!(w.images && w.images.length);
                 var isSold = String(w.salePrice == null ? '' : w.salePrice).trim() !== '';
                 var status = watchStatus(w), st = serviceStatus(w);
@@ -2792,7 +2853,7 @@
                         (isSold ? '' : '<div class="text-[13px] text-slate-400 truncate">' + esc(wearText(w)) + '</div>') +
                         '<div class="flex flex-wrap items-center gap-1.5 pt-1">' + line + '</div>' +
                     '</div>' + handle + '</div>';
-            }).join('');
+            }, chunkSig);
 
             if (!svcNotified) {
                 svcNotified = true;
